@@ -87,7 +87,6 @@
     buildLabels(labels);
     buildSearchIndex();
     updateStats();
-    restoreWaypoint();
     if (hashView && hashView.id && byId[hashView.id]) select(hashView.id, true);
   }).catch(err => toast("Couldn't load map data: " + err.message));
 
@@ -232,7 +231,6 @@
   }
   const ICON = {
     check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
-    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>',
     globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
@@ -259,7 +257,6 @@
         ${real}${note}
         <div class="actions">
           ${m.custom ? "" : `<button class="btn ${isFound ? "done" : ""}" data-act="found">${ICON.check}${isFound ? "Found" : "Mark found"}</button>`}
-          <button class="btn primary" data-act="waypoint">${ICON.pin}Set waypoint</button>
           <button class="btn" data-act="share">${ICON.share}Share</button>
           ${m.ll ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${m.ll[0]},${m.ll[1]}">${ICON.globe}Real place</a>` : ""}
           ${m.custom ? `<button class="btn" data-act="delete">${ICON.trash}Delete</button>` : ""}
@@ -273,7 +270,6 @@
       if (!b) return;
       const act = b.dataset.act;
       if (act === "found") toggleFound(m.id);
-      if (act === "waypoint") setWaypoint([m.y, m.x]);
       if (act === "share") share(m);
       if (act === "delete") deleteCustom(m.id);
     };
@@ -320,21 +316,6 @@
   }
   $("#btnAdd").onclick = () => addCustom(map.getCenter());
   map.on("contextmenu", e => addCustom(e.latlng));
-
-  // ---------- waypoint ----------
-  let wpMarker = null;
-  const wpIcon = L.divIcon({ className: "", iconSize: [34, 42], iconAnchor: [17, 40],
-    html: `<div class="waypoint"><div class="pulse"></div><svg viewBox="0 0 34 42"><path d="M17 40C17 40 3 25 3 15a14 14 0 0 1 28 0c0 10-14 25-14 25z" fill="#9b4dff"/><circle cx="17" cy="15" r="5" fill="#fff" stroke="none"/></svg></div>` });
-  function setWaypoint(ll, quiet) {
-    if (wpMarker) map.removeLayer(wpMarker);
-    wpMarker = L.marker(ll, { icon: wpIcon, interactive: true, zIndexOffset: 1000 }).addTo(map);
-    wpMarker.on("click", () => map.flyTo(ll, Math.max(map.getZoom(), 5)));
-    store.set("wp", ll);
-    $("#btnWaypointClear").hidden = false;
-    if (!quiet) toast("Waypoint set");
-  }
-  function restoreWaypoint() { const wp = store.get("wp", null); if (wp) setWaypoint(wp, true); }
-  $("#btnWaypointClear").onclick = () => { if (wpMarker) map.removeLayer(wpMarker); wpMarker = null; store.set("wp", null); $("#btnWaypointClear").hidden = true; };
 
   // ---------- search ----------
   let INDEX = [];
