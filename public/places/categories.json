@@ -795,15 +795,6 @@
   "count": 72
  },
  {
-  "id": "building",
-  "name": "Other mapped buildings",
-  "group": "Buildings",
-  "color": "#9a9a9a",
-  "icon": "white-tower",
-  "on": false,
-  "count": 6163
- },
- {
   "id": "custom",
   "name": "My markers",
   "group": "Mine",

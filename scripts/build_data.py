@@ -171,7 +171,9 @@ for lid, v in d.items():
     if not cat and chars:
         cat = "characters"
     if not cat:
-        cat = "enterable" if "enterable" in tags else "hotel" if "hotel" in tags else "building"
+        cat = "enterable" if "enterable" in tags else "hotel" if "hotel" in tags else None
+    if not cat:
+        continue  # plain real-world building matches aren't useful in game; leave them off the map
     m = {"id": lid, "t": title, "a": area, "x": round(xy[0], 1), "y": round(xy[1], 1), "c": cat}
     if real:
         m["r"] = real

@@ -22,7 +22,7 @@
   const TILE_BOUNDS = L.latLngBounds([-10112, -12032], [12032, 5120]);
 
   const map = L.map("map", {
-    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0, zoomDelta: 1, wheelPxPerZoomLevel: 60, wheelDebounceTime: 10,
+    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 60, wheelDebounceTime: 10,
     maxBounds: TILE_BOUNDS.pad(0.05), maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false,
     preferCanvas: false, tapHold: true
   });
@@ -113,7 +113,7 @@
     const placed = [];
     visible.forEach(m => { m.minZ = 99; });
     for (let z = 0; z <= 6; z++) {
-      const scale = Math.pow(2, z), cell = 28 * scaleAt(z), used = new Set();
+      const scale = Math.pow(2, z), cell = 22 * scaleAt(z), used = new Set();
       const key = m => Math.floor(m.px * scale / cell) + "," + Math.floor(m.py * scale / cell);
       placed.forEach(m => used.add(key(m)));
       for (const m of visible) {
@@ -129,7 +129,7 @@
   }
   function refreshCat() { refreshVisible(); }
   function refreshAll() { refreshVisible(); }
-  function scaleAt(z) { return Math.min(1, Math.max(0.6, 0.6 + (z - 1.5) * 0.15)) * (SIZES[store.get("iconSize", "m")] || 1); }
+  function scaleAt(z) { return Math.min(1, Math.max(0.7, 0.7 + (z - 1.5) * 0.12)) * (SIZES[store.get("iconSize", "m")] || 1); }
   function iconScale() { return scaleAt(map.getZoom()); }
   function drawIcons(r) {
     const ctx = r._ctx, b = r._bounds, z = map.getZoom();
@@ -144,14 +144,14 @@
       if (z < m.minZ - 0.0001) continue;
       const cat = catFor(m), im = imgFor(cat);
       if (!im.complete || !im.naturalWidth) continue;
-      const w = (isBig(cat) ? 28 : 34) * k;
+      const w = (isBig(cat) ? 20 : 24) * k;
       ctx.globalAlpha = found.has(m.id) ? 0.4 : 1;
       ctx.drawImage(im, x - w / 2, y - w / 2, w, w);
       hits.push([x, y, w / 2, m.id]);
     }
     ctx.globalAlpha = 1;
     if (sel) {
-      const [m, x, y] = sel, cat = catFor(m), im = imgFor(cat), w = 34 * 1.35 * (SIZES[store.get("iconSize", "m")] || 1);
+      const [m, x, y] = sel, cat = catFor(m), im = imgFor(cat), w = 24 * 1.45 * (SIZES[store.get("iconSize", "m")] || 1);
       ctx.save();
       ctx.shadowColor = cat.color; ctx.shadowBlur = 14;
       ctx.beginPath(); ctx.arc(x, y, w * 0.62, 0, Math.PI * 2);
