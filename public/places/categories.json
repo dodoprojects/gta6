@@ -5,6 +5,7 @@
   "group": "Story",
   "color": "#3ddc84",
   "icon": "house",
+  "place": false,
   "on": true,
   "count": 31
  },
@@ -13,7 +14,8 @@
   "name": "Character spots",
   "group": "Story",
   "color": "#ff4fa3",
-  "icon": "user-round",
+  "icon": "person",
+  "place": false,
   "on": true,
   "count": 12
  },
@@ -22,7 +24,8 @@
   "name": "Hidden packages",
   "group": "Collectibles",
   "color": "#ffb703",
-  "icon": "package",
+  "icon": "cardboard-box-closed",
+  "place": false,
   "on": true,
   "count": 374
  },
@@ -31,7 +34,8 @@
   "name": "Meteorites",
   "group": "Collectibles",
   "color": "#b5179e",
-  "icon": "orbit",
+  "icon": "fragmented-meteor",
+  "place": false,
   "on": true,
   "count": 328
  },
@@ -40,7 +44,8 @@
   "name": "Cocaine flamingos",
   "group": "Collectibles",
   "color": "#ff6fae",
-  "icon": "bird",
+  "icon": "flamingo",
+  "place": false,
   "on": false,
   "count": 132
  },
@@ -49,7 +54,8 @@
   "name": "Collectible cards",
   "group": "Collectibles",
   "color": "#ffd166",
-  "icon": "spade",
+  "icon": "poker-hand",
+  "place": false,
   "on": false,
   "count": 596
  },
@@ -58,7 +64,8 @@
   "name": "Magazines, books & comics",
   "group": "Collectibles",
   "color": "#c77dff",
-  "icon": "book-open",
+  "icon": "open-book",
+  "place": false,
   "on": false,
   "count": 200
  },
@@ -67,7 +74,8 @@
   "name": "Ahol street art",
   "group": "Collectibles",
   "color": "#06d6a0",
-  "icon": "palette",
+  "icon": "large-paint-brush",
+  "place": false,
   "on": false,
   "count": 112
  },
@@ -76,7 +84,8 @@
   "name": "1010 murals",
   "group": "Collectibles",
   "color": "#ff5d8f",
-  "icon": "paintbrush",
+  "icon": "paint-roller",
+  "place": false,
   "on": false,
   "count": 5
  },
@@ -85,7 +94,8 @@
   "name": "Book swaps",
   "group": "Collectibles",
   "color": "#9d4edd",
-  "icon": "library",
+  "icon": "book-pile",
+  "place": false,
   "on": false,
   "count": 8
  },
@@ -94,7 +104,8 @@
   "name": "Unique playlists",
   "group": "Collectibles",
   "color": "#e76f51",
-  "icon": "music",
+  "icon": "musical-notes",
+  "place": false,
   "on": false,
   "count": 7
  },
@@ -103,7 +114,8 @@
   "name": "WAiNK scans",
   "group": "Collectibles",
   "color": "#7ae582",
-  "icon": "camera",
+  "icon": "photo-camera",
+  "place": false,
   "on": false,
   "count": 127
  },
@@ -112,7 +124,8 @@
   "name": "Doubloons",
   "group": "Collectibles",
   "color": "#d4a373",
-  "icon": "coins",
+  "icon": "crown-coin",
+  "place": false,
   "on": false,
   "count": 90
  },
@@ -121,7 +134,8 @@
   "name": "Treasures",
   "group": "Collectibles",
   "color": "#e0a100",
-  "icon": "gem",
+  "icon": "open-treasure-chest",
+  "place": false,
   "on": false,
   "count": 45
  },
@@ -130,7 +144,8 @@
   "name": "Underwater discoveries",
   "group": "Collectibles",
   "color": "#2a9df4",
-  "icon": "anchor",
+  "icon": "diving-helmet",
+  "place": false,
   "on": false,
   "count": 33
  },
@@ -139,7 +154,8 @@
   "name": "Messages in a bottle",
   "group": "Collectibles",
   "color": "#48cae4",
-  "icon": "scroll-text",
+  "icon": "tied-scroll",
+  "place": false,
   "on": false,
   "count": 6
  },
@@ -149,6 +165,7 @@
   "group": "Collectibles",
   "color": "#e0e1dd",
   "icon": "watch",
+  "place": false,
   "on": false,
   "count": 43
  },
@@ -157,7 +174,8 @@
   "name": "Clothing pickups",
   "group": "Collectibles",
   "color": "#f28482",
-  "icon": "backpack",
+  "icon": "polo-shirt",
+  "place": false,
   "on": false,
   "count": 87
  },
@@ -166,7 +184,8 @@
   "name": "Standout vehicles",
   "group": "Collectibles",
   "color": "#f72585",
-  "icon": "car",
+  "icon": "race-car",
+  "place": false,
   "on": false,
   "count": 863
  },
@@ -175,7 +194,8 @@
   "name": "SCOOP containers",
   "group": "Loot",
   "color": "#fb8500",
-  "icon": "container",
+  "icon": "cargo-crate",
+  "place": false,
   "on": false,
   "count": 412
  },
@@ -184,7 +204,8 @@
   "name": "Yellow loot boxes",
   "group": "Loot",
   "color": "#ffe066",
-  "icon": "package-open",
+  "icon": "wooden-crate",
+  "place": false,
   "on": false,
   "count": 1078
  },
@@ -192,8 +213,9 @@
   "id": "o-weapon",
   "name": "Weapon pickups",
   "group": "Loot",
-  "color": "#8d99ae",
-  "icon": "swords",
+  "color": "#ffc83d",
+  "icon": "pistol-gun",
+  "place": false,
   "on": false,
   "count": 360
  },
@@ -202,7 +224,8 @@
   "name": "Stunt jumps",
   "group": "Activities",
   "color": "#ef476f",
-  "icon": "trending-up",
+  "icon": "jump-across",
+  "place": false,
   "on": false,
   "count": 130
  },
@@ -211,7 +234,8 @@
   "name": "Under the bridge",
   "group": "Activities",
   "color": "#4361ee",
-  "icon": "construction",
+  "icon": "arch-bridge",
+  "place": false,
   "on": false,
   "count": 202
  },
@@ -220,7 +244,8 @@
   "name": "BASE jumps",
   "group": "Activities",
   "color": "#3a86ff",
-  "icon": "wind",
+  "icon": "parachute",
+  "place": false,
   "on": false,
   "count": 65
  },
@@ -229,7 +254,8 @@
   "name": "Knife flights",
   "group": "Activities",
   "color": "#4895ef",
-  "icon": "sword",
+  "icon": "flying-dagger",
+  "place": false,
   "on": false,
   "count": 40
  },
@@ -238,7 +264,8 @@
   "name": "Races",
   "group": "Activities",
   "color": "#06d6a0",
-  "icon": "flag-triangle-right",
+  "icon": "checkered-flag",
+  "place": false,
   "on": false,
   "count": 56
  },
@@ -247,7 +274,8 @@
   "name": "Drone time trials",
   "group": "Activities",
   "color": "#90e0ef",
-  "icon": "drone",
+  "icon": "delivery-drone",
+  "place": false,
   "on": false,
   "count": 42
  },
@@ -256,7 +284,8 @@
   "name": "Basketball hoops",
   "group": "Activities",
   "color": "#fb8500",
-  "icon": "circle-dot",
+  "icon": "basketball-ball",
+  "place": false,
   "on": false,
   "count": 100
  },
@@ -265,7 +294,8 @@
   "name": "Shooting ranges",
   "group": "Activities",
   "color": "#adb5bd",
-  "icon": "target",
+  "icon": "on-target",
+  "place": false,
   "on": false,
   "count": 15
  },
@@ -274,7 +304,8 @@
   "name": "Bret's target decks",
   "group": "Activities",
   "color": "#a3b18a",
-  "icon": "goal",
+  "icon": "deer-head",
+  "place": false,
   "on": false,
   "count": 15
  },
@@ -283,7 +314,8 @@
   "name": "Arcade, pool & mini golf",
   "group": "Activities",
   "color": "#b8c0ff",
-  "icon": "gamepad-2",
+  "icon": "joystick",
+  "place": false,
   "on": false,
   "count": 51
  },
@@ -292,7 +324,8 @@
   "name": "Meditation spots",
   "group": "Activities",
   "color": "#4cc9f0",
-  "icon": "flower-2",
+  "icon": "meditation",
+  "place": false,
   "on": false,
   "count": 11
  },
@@ -301,7 +334,8 @@
   "name": "Fishing spots",
   "group": "Activities",
   "color": "#00b4d8",
-  "icon": "fish",
+  "icon": "fishing-hook",
+  "place": false,
   "on": false,
   "count": 39
  },
@@ -310,7 +344,8 @@
   "name": "Hunting",
   "group": "Activities",
   "color": "#6a994e",
-  "icon": "rabbit",
+  "icon": "deer",
+  "place": false,
   "on": false,
   "count": 98
  },
@@ -319,7 +354,8 @@
   "name": "Random events",
   "group": "Activities",
   "color": "#ff006e",
-  "icon": "circle-alert",
+  "icon": "rolling-dices",
+  "place": false,
   "on": false,
   "count": 1119
  },
@@ -328,7 +364,8 @@
   "name": "Safes",
   "group": "Crime",
   "color": "#c9a227",
-  "icon": "vault",
+  "icon": "strongbox",
+  "place": false,
   "on": false,
   "count": 335
  },
@@ -337,7 +374,8 @@
   "name": "Towable ATMs",
   "group": "Crime",
   "color": "#2ec4b6",
-  "icon": "credit-card",
+  "icon": "tow-truck",
+  "place": false,
   "on": false,
   "count": 121
  },
@@ -346,7 +384,8 @@
   "name": "Stores to stick up",
   "group": "Crime",
   "color": "#8ecae6",
-  "icon": "shopping-cart",
+  "icon": "robber-mask",
+  "place": false,
   "on": false,
   "count": 87
  },
@@ -355,7 +394,8 @@
   "name": "Smash 'n' Grabs",
   "group": "Crime",
   "color": "#f77f00",
-  "icon": "hammer",
+  "icon": "shattered-glass",
+  "place": false,
   "on": false,
   "count": 35
  },
@@ -364,7 +404,8 @@
   "name": "Gang operations",
   "group": "Crime",
   "color": "#d62828",
-  "icon": "skull",
+  "icon": "death-skull",
+  "place": false,
   "on": false,
   "count": 42
  },
@@ -373,7 +414,8 @@
   "name": "Kitty Litter labs",
   "group": "Crime",
   "color": "#c86bfa",
-  "icon": "flask-conical",
+  "icon": "bubbling-flask",
+  "place": false,
   "on": false,
   "count": 20
  },
@@ -382,7 +424,8 @@
   "name": "Fences",
   "group": "Crime",
   "color": "#9a8c98",
-  "icon": "handshake",
+  "icon": "swap-bag",
+  "place": false,
   "on": false,
   "count": 33
  },
@@ -391,7 +434,8 @@
   "name": "Secrets & easter eggs",
   "group": "Secrets",
   "color": "#b5e48c",
-  "icon": "egg",
+  "icon": "easter-egg",
+  "place": false,
   "on": false,
   "count": 278
  },
@@ -400,7 +444,8 @@
   "name": "Other finds",
   "group": "Secrets",
   "color": "#ffffff",
-  "icon": "circle-help",
+  "icon": "help",
+  "place": false,
   "on": false,
   "count": 69
  },
@@ -409,7 +454,8 @@
   "name": "Ammu-Nation",
   "group": "Weapons",
   "color": "#ff3b3b",
-  "icon": "crosshair",
+  "icon": "ammo-box",
+  "place": true,
   "on": true,
   "count": 13
  },
@@ -418,7 +464,8 @@
   "name": "Shooting ranges",
   "group": "Weapons",
   "color": "#ff3b3b",
-  "icon": "target",
+  "icon": "on-target",
+  "place": true,
   "on": true,
   "count": 1
  },
@@ -427,7 +474,8 @@
   "name": "Banks",
   "group": "Money",
   "color": "#36c26b",
-  "icon": "landmark",
+  "icon": "bank",
+  "place": true,
   "on": true,
   "count": 22
  },
@@ -436,7 +484,8 @@
   "name": "Payday loans",
   "group": "Money",
   "color": "#36c26b",
-  "icon": "badge-dollar-sign",
+  "icon": "money-stack",
+  "place": true,
   "on": true,
   "count": 7
  },
@@ -445,7 +494,8 @@
   "name": "Pawn shops",
   "group": "Money",
   "color": "#36c26b",
-  "icon": "badge-percent",
+  "icon": "cash",
+  "place": true,
   "on": true,
   "count": 14
  },
@@ -454,7 +504,8 @@
   "name": "Jewellery stores",
   "group": "Money",
   "color": "#36c26b",
-  "icon": "gem",
+  "icon": "big-diamond-ring",
+  "place": true,
   "on": true,
   "count": 19
  },
@@ -463,7 +514,8 @@
   "name": "Gas stations",
   "group": "Vehicles",
   "color": "#ffb000",
-  "icon": "fuel",
+  "icon": "gas-pump",
+  "place": true,
   "on": true,
   "count": 31
  },
@@ -473,6 +525,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "wrench",
+  "place": true,
   "on": true,
   "count": 14
  },
@@ -481,7 +534,8 @@
   "name": "Pay 'n' Spray",
   "group": "Vehicles",
   "color": "#ffb000",
-  "icon": "spray-can",
+  "icon": "spray",
+  "place": true,
   "on": true,
   "count": 11
  },
@@ -490,7 +544,8 @@
   "name": "Car washes",
   "group": "Vehicles",
   "color": "#ffb000",
-  "icon": "droplets",
+  "icon": "droplet-splash",
+  "place": true,
   "on": true,
   "count": 6
  },
@@ -499,7 +554,8 @@
   "name": "Garages",
   "group": "Vehicles",
   "color": "#ffb000",
-  "icon": "warehouse",
+  "icon": "home-garage",
+  "place": true,
   "on": true,
   "count": 15
  },
@@ -508,7 +564,8 @@
   "name": "Race tracks",
   "group": "Vehicles",
   "color": "#ffb000",
-  "icon": "flag",
+  "icon": "race-car",
+  "place": true,
   "on": true,
   "count": 4
  },
@@ -517,7 +574,8 @@
   "name": "Clothing",
   "group": "Shops",
   "color": "#29c7ff",
-  "icon": "shirt",
+  "icon": "t-shirt",
+  "place": true,
   "on": true,
   "count": 51
  },
@@ -527,6 +585,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "scissors",
+  "place": true,
   "on": true,
   "count": 23
  },
@@ -535,7 +594,8 @@
   "name": "Tattoos",
   "group": "Shops",
   "color": "#29c7ff",
-  "icon": "pen-tool",
+  "icon": "quill-ink",
+  "place": true,
   "on": true,
   "count": 9
  },
@@ -544,7 +604,8 @@
   "name": "Gyms",
   "group": "Shops",
   "color": "#29c7ff",
-  "icon": "dumbbell",
+  "icon": "weight-lifting-up",
+  "place": true,
   "on": true,
   "count": 9
  },
@@ -554,6 +615,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "smartphone",
+  "place": true,
   "on": true,
   "count": 21
  },
@@ -562,7 +624,8 @@
   "name": "Convenience stores",
   "group": "Shops",
   "color": "#29c7ff",
-  "icon": "shopping-basket",
+  "icon": "shopping-cart",
+  "place": true,
   "on": true,
   "count": 41
  },
@@ -571,7 +634,8 @@
   "name": "Liquor stores",
   "group": "Shops",
   "color": "#29c7ff",
-  "icon": "wine",
+  "icon": "wine-bottle",
+  "place": true,
   "on": true,
   "count": 18
  },
@@ -580,7 +644,8 @@
   "name": "Pharmacy",
   "group": "Shops",
   "color": "#29c7ff",
-  "icon": "pill",
+  "icon": "medicine-pills",
+  "place": true,
   "on": true,
   "count": 1
  },
@@ -590,6 +655,7 @@
   "group": "Food & drink",
   "color": "#ff8a3d",
   "icon": "martini",
+  "place": true,
   "on": true,
   "count": 56
  },
@@ -598,7 +664,8 @@
   "name": "Restaurants & cafes",
   "group": "Food & drink",
   "color": "#ff8a3d",
-  "icon": "utensils",
+  "icon": "knife-fork",
+  "place": true,
   "on": true,
   "count": 54
  },
@@ -607,7 +674,8 @@
   "name": "Fast food",
   "group": "Food & drink",
   "color": "#ff8a3d",
-  "icon": "sandwich",
+  "icon": "hamburger",
+  "place": true,
   "on": true,
   "count": 30
  },
@@ -617,6 +685,7 @@
   "group": "Food & drink",
   "color": "#ff8a3d",
   "icon": "ice-cream-cone",
+  "place": true,
   "on": true,
   "count": 25
  },
@@ -625,7 +694,8 @@
   "name": "Clubs",
   "group": "Food & drink",
   "color": "#b46bff",
-  "icon": "disc-3",
+  "icon": "musical-notes",
+  "place": true,
   "on": true,
   "count": 4
  },
@@ -634,7 +704,8 @@
   "name": "Airports & airfields",
   "group": "Travel",
   "color": "#8fa8ff",
-  "icon": "plane",
+  "icon": "airplane",
+  "place": true,
   "on": true,
   "count": 12
  },
@@ -643,7 +714,8 @@
   "name": "Train stations",
   "group": "Travel",
   "color": "#8fa8ff",
-  "icon": "train-front",
+  "icon": "steam-locomotive",
+  "place": true,
   "on": true,
   "count": 9
  },
@@ -652,7 +724,8 @@
   "name": "Metro & Metromover",
   "group": "Travel",
   "color": "#8fa8ff",
-  "icon": "tram-front",
+  "icon": "subway-train",
+  "place": true,
   "on": true,
   "count": 12
  },
@@ -661,7 +734,8 @@
   "name": "Police & jail",
   "group": "Services",
   "color": "#4d7cff",
-  "icon": "shield",
+  "icon": "police-badge",
+  "place": true,
   "on": true,
   "count": 11
  },
@@ -670,7 +744,8 @@
   "name": "Hospitals",
   "group": "Services",
   "color": "#ff5c7a",
-  "icon": "cross",
+  "icon": "hospital-cross",
+  "place": true,
   "on": true,
   "count": 1
  },
@@ -679,7 +754,8 @@
   "name": "Golf, tennis & more",
   "group": "Activities",
   "color": "#7ee0c3",
-  "icon": "trophy",
+  "icon": "tennis-racket",
+  "place": false,
   "on": true,
   "count": 8
  },
@@ -688,7 +764,8 @@
   "name": "WAiNK landmarks",
   "group": "Exploration",
   "color": "#ffe14d",
-  "icon": "star",
+  "icon": "pisa-tower",
+  "place": false,
   "on": true,
   "count": 18
  },
@@ -697,7 +774,8 @@
   "name": "WAiNK sculptures",
   "group": "Exploration",
   "color": "#ffe14d",
-  "icon": "person-standing",
+  "icon": "colombian-statue",
+  "place": false,
   "on": true,
   "count": 13
  },
@@ -707,6 +785,7 @@
   "group": "Exploration",
   "color": "#ffe14d",
   "icon": "binoculars",
+  "place": false,
   "on": true,
   "count": 14
  },
@@ -715,7 +794,8 @@
   "name": "Enterable buildings",
   "group": "Buildings",
   "color": "#d9d9d9",
-  "icon": "door-open",
+  "icon": "door",
+  "place": true,
   "on": false,
   "count": 250
  },
@@ -725,6 +805,7 @@
   "group": "Buildings",
   "color": "#d9d9d9",
   "icon": "bed",
+  "place": true,
   "on": false,
   "count": 72
  },
@@ -733,7 +814,8 @@
   "name": "Other mapped buildings",
   "group": "Buildings",
   "color": "#9a9a9a",
-  "icon": "building-2",
+  "icon": "white-tower",
+  "place": true,
   "on": false,
   "count": 6163
  },
@@ -742,7 +824,8 @@
   "name": "My markers",
   "group": "Mine",
   "color": "#ff2e88",
-  "icon": "map-pin",
+  "icon": "position-marker",
+  "place": false,
   "on": true,
   "count": 0
  }
