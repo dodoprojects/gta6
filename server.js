@@ -9,11 +9,12 @@ const path = require("path");
 const PORT = Number(process.env.PORT || 3010);
 const PUBLIC = path.join(__dirname, "public");
 const TILES = process.env.TILES_DIR || path.join(__dirname, "data", "tiles");
+const NIGHT = process.env.NIGHT_TILES_DIR || path.join(__dirname, "data", "tiles-night");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json",
-  ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"
+  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"
 };
 // Always revalidate the app shell and data so updates show up; tiles and fonts can be cached for long.
 const NO_CACHE = new Set(["/", "/index.html", "/sw.js", "/config.js", "/app.js", "/styles.css", "/manifest.webmanifest"]);
@@ -47,6 +48,7 @@ const server = http.createServer((req, res) => {
   if (p.includes("\0")) return send(res, 400, "Bad request");
 
   if (p.startsWith("/tiles/")) return serveFile(req, res, TILES, p.slice(7), "public, max-age=2592000");
+  if (p.startsWith("/tiles-night/")) return serveFile(req, res, NIGHT, p.slice(13), "public, max-age=2592000");
   if (p === "/") p = "/index.html";
   const cache = NO_CACHE.has(p) || p.startsWith("/places/") ? "no-cache" : "public, max-age=604800";
   serveFile(req, res, PUBLIC, p.slice(1), cache);

@@ -27,18 +27,30 @@
     preferCanvas: false, tapHold: true
   });
 
-  const tiles = L.tileLayer(CFG.tileUrl || "tiles/{z}/{z},{y},{x}.jpg", {
-    minZoom: 0, maxZoom: CFG.maxZoom || 8, maxNativeZoom: CFG.maxNativeZoom || 6, noWrap: true,
-    bounds: TILE_BOUNDS, keepBuffer: 3, updateWhenIdle: false
-  }).addTo(map);
-  if (CFG.fallbackTileUrl) {
-    tiles.on("tileerror", e => {
+  // ---------- map styles ----------
+  const STYLES = CFG.styles || { game: { name: "In-game", url: CFG.tileUrl || "tiles/{z}/{z},{y},{x}.jpg", fallback: CFG.fallbackTileUrl, maxNativeZoom: CFG.maxNativeZoom || 6, background: "#2f90b0" } };
+  let tiles = null;
+  function setStyle(key) {
+    if (!STYLES[key]) key = Object.keys(STYLES)[0];
+    const st = STYLES[key];
+    const layer = L.tileLayer(st.url, {
+      minZoom: 0, maxZoom: CFG.maxZoom || 8, maxNativeZoom: st.maxNativeZoom || 6, noWrap: true,
+      bounds: TILE_BOUNDS, keepBuffer: 3, updateWhenIdle: false
+    });
+    if (st.fallback) layer.on("tileerror", e => {
       const img = e.tile;
       if (img.dataset.fb) return;
       img.dataset.fb = 1;
-      img.src = L.Util.template(CFG.fallbackTileUrl, e.coords);
+      img.src = L.Util.template(st.fallback, e.coords);
     });
+    if (tiles) map.removeLayer(tiles);
+    tiles = layer.addTo(map);
+    map.getContainer().style.background = st.background || "";
+    document.body.dataset.style = key;
+    store.set("style", key);
+    document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("on", b.dataset.style === key));
   }
+  setStyle(store.get("style", "game"));
 
   const saved = store.get("view", null);
   const hashView = parseHash();
@@ -105,8 +117,9 @@
     MARKERS.forEach(addLeafletMarker);
     CATS.forEach(cat => refreshCat(cat.id));
   }
+  function catFor(m) { return m.col ? Object.assign({}, catById[m.c], { id: "custom-" + m.col, color: m.col }) : catById[m.c]; }
   function addLeafletMarker(m) {
-    const cat = catById[m.c];
+    const cat = catFor(m);
     const mk = L.marker([m.y, m.x], { icon: iconFor(cat, found.has(m.id)), title: m.t, keyboard: false, riseOnHover: true });
     mk.on("click", () => select(m.id));
     leafletMarkers[m.id] = mk;
@@ -198,6 +211,63 @@
   function switchTo(id) { store.set("profile", id); history.replaceState(null, "", location.pathname); location.reload(); }
   buildPlayers();
 
+  // ---------- settings ----------
+  const SIZES = { s: 0.8, m: 1, l: 1.25, xl: 1.55 };
+  function setIconSize(k) {
+    if (!SIZES[k]) k = "m";
+    document.documentElement.style.setProperty("--ms", SIZES[k]);
+    store.set("iconSize", k);
+    document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", b.dataset.size === k));
+  }
+  function setIconStyle(k) {
+    k = k === "badge" ? "badge" : "game";
+    document.body.classList.toggle("icons-game", k === "game");
+    store.set("iconStyle", k);
+    document.querySelectorAll("[data-istyle]").forEach(b => b.classList.toggle("on", b.dataset.istyle === k));
+  }
+  $("#settings").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.style) setStyle(b.dataset.style);
+    if (b.dataset.size) setIconSize(b.dataset.size);
+    if (b.dataset.istyle) setIconStyle(b.dataset.istyle);
+    if (b.id === "btnExport") exportBackup();
+    if (b.id === "btnImport") $("#importFile").click();
+  };
+  $("#styleBtns").innerHTML = Object.entries(STYLES).map(([k, st]) => `<button data-style="${k}">${esc(st.name)}</button>`).join("");
+  setStyle(store.get("style", "game"));
+  setIconSize(store.get("iconSize", "m"));
+  setIconStyle(store.get("iconStyle", "game"));
+
+  // Backup: the current player's found items, pins and filters as a file.
+  function exportBackup() {
+    const profiles = store.get("profiles", [{ id: "default", name: "Player 1" }]);
+    const me = profiles.find(p => p.id === PROFILE) || { name: "Player" };
+    const data = { app: "leonida-map", version: 1, player: me.name, saved: new Date().toISOString(),
+      found: [...found], custom: pstore.get("custom", []), enabled, hideFound };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `leonida-map-${me.name.replace(/[^\w-]+/g, "-").toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("#importFile").onchange = e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    f.text().then(txt => {
+      const d = JSON.parse(txt);
+      if (d.app !== "leonida-map" || !Array.isArray(d.found)) throw new Error("not a Leonida Map backup");
+      const profiles = store.get("profiles", [{ id: "default", name: "Player 1" }]);
+      const me = profiles.find(p => p.id === PROFILE) || { name: "this player" };
+      if (!confirm(`Replace ${me.name}'s found items and pins with the backup from ${d.player || "another player"} (${d.found.length} found, ${(d.custom || []).length} pins)?`)) return;
+      pstore.set("found", d.found.filter(x => typeof x === "string"));
+      pstore.set("custom", (d.custom || []).filter(m => m && m.id && isFinite(m.x) && isFinite(m.y)));
+      if (d.enabled && typeof d.enabled === "object") pstore.set("enabled", d.enabled);
+      pstore.set("hideFound", !!d.hideFound);
+      location.reload();
+    }).catch(err => toast("Couldn't import: " + err.message));
+  };
+
   // ---------- place labels ----------
   map.createPane("labels").style.zIndex = 650;
   map.getPane("labels").style.pointerEvents = "none";
@@ -230,6 +300,7 @@
     const z = map.getZoom(), el = map.getContainer();
     el.classList.toggle("z-far", z < 2.5);
     el.classList.toggle("z-mid", z >= 2.5 && z < 4);
+    el.style.setProperty("--zs", z < 2.5 ? 0.62 : z < 4 ? 0.8 : 1);
   }
   map.on("zoomend", () => { updateLabels(); zoomClass(); });
   zoomClass();
@@ -275,10 +346,13 @@
     const tags = (m.g || []).map(t => `<span class="tag ${WARN.has(t) ? "warn" : ""}">${esc(t)}</span>`).join("")
       + (m.ch || []).map(c => `<span class="tag char">${esc(c)}</span>`).join("");
     const real = m.r ? `<div class="field"><div class="lbl">Real-life inspiration</div>${esc(m.r)}</div>` : "";
-    const desc = m.d ? `<div class="field desc">${esc(m.d)}</div>` : "";
+    const desc = m.d && !m.custom ? `<div class="field desc">${esc(m.d)}</div>` : "";
     const shot = m.s ? `<a class="shot" href="${esc(OGM_BASE + m.s)}" target="_blank" rel="noopener"><img src="${esc(OGM_BASE + m.s)}" alt="Screenshot of ${esc(m.t)}" loading="lazy" onerror="this.parentNode.remove()"></a>` : "";
     const credit = m.o ? `<div class="src">Location from <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0)</div>` : "";
-    const note = m.custom ? `<div class="field"><div class="lbl">Name</div><input type="text" id="customName" value="${esc(m.t)}" maxlength="60"></div>` : "";
+    const SW = ["#ff2e88", "#ffb000", "#27e1c1", "#29c7ff", "#9b6bff", "#ffffff"];
+    const note = m.custom ? `<div class="field"><div class="lbl">Name</div><input type="text" id="customName" value="${esc(m.t)}" maxlength="60"></div>
+      <div class="field"><div class="lbl">Notes</div><textarea id="customNote" rows="3" maxlength="500" placeholder="What's here?">${esc(m.d || "")}</textarea></div>
+      <div class="field"><div class="lbl">Colour</div><div class="swatches">${SW.map(c => `<button class="sw ${(m.col || catById.custom.color) === c ? "on" : ""}" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}</div></div>` : "";
     card.style.setProperty("--c", cat.color);
     card.innerHTML = `
       <div class="card-top">
@@ -311,12 +385,22 @@
     };
     const nameInput = $("#customName", card);
     if (nameInput) nameInput.onchange = () => { m.t = nameInput.value.trim() || "My marker"; saveCustom(); leafletMarkers[m.id].options.title = m.t; renderCard(m); buildSearchIndex(); };
+    const noteInput = $("#customNote", card);
+    if (noteInput) noteInput.onchange = () => { m.d = noteInput.value.trim(); saveCustom(); buildSearchIndex(); };
+    const sws = $(".swatches", card);
+    if (sws) sws.onclick = e => {
+      const b = e.target.closest("[data-col]"); if (!b) return;
+      m.col = b.dataset.col === catById.custom.color ? undefined : b.dataset.col;
+      saveCustom(); leafletMarkers[m.id].setIcon(iconFor(catFor(m), false));
+      const el = leafletMarkers[m.id].getElement(); if (el) el.classList.add("sel");
+      renderCard(m);
+    };
   }
   function toggleFound(id) {
     if (found.has(id)) found.delete(id); else found.add(id);
     pstore.set("found", [...found]);
     const m = byId[id];
-    leafletMarkers[id].setIcon(iconFor(catById[m.c], found.has(id)));
+    leafletMarkers[id].setIcon(iconFor(catFor(m), found.has(id)));
     const el = leafletMarkers[id].getElement(); if (el && id === selectedId) el.classList.add("sel");
     renderCard(m);
     updateStats();
@@ -330,7 +414,7 @@
 
   // ---------- custom markers ----------
   function saveCustom() {
-    custom = MARKERS.filter(m => m.custom).map(({ id, t, x, y }) => ({ id, t, x, y }));
+    custom = MARKERS.filter(m => m.custom).map(({ id, t, x, y, d, col }) => ({ id, t, x, y, d, col }));
     pstore.set("custom", custom);
     catById.custom.count = custom.length;
     const cnt = $('[data-count="custom"]'); if (cnt) cnt.textContent = custom.length;
@@ -408,7 +492,17 @@
   map.on("mousemove", e => showXY(e.latlng));
   map.on("move", () => { if (isPhone()) showXY(map.getCenter()); });
   showXY(map.getCenter());
+  function updateCatProgress() {
+    const done = {};
+    found.forEach(id => { const m = byId[id]; if (m) done[m.c] = (done[m.c] || 0) + 1; });
+    CATS.forEach(c => {
+      const el = $(`[data-count="${c.id}"]`);
+      if (el && c.id !== "custom") el.textContent = done[c.id] ? `${done[c.id]}/${c.count}` : c.count;
+      if (el) el.classList.toggle("progress", !!done[c.id]);
+    });
+  }
   function updateStats() {
+    updateCatProgress();
     const total = MARKERS.filter(m => !m.custom && catById[m.c].group !== "Buildings").length;
     const n = [...found].filter(id => byId[id] && catById[byId[id].c].group !== "Buildings").length;
     $("#stats").textContent = n ? `FOUND ${n} / ${total}` : "";

@@ -46,7 +46,7 @@ autodeploy "$APP" --force
 systemctl enable -q --now "autodeploy@$APP.timer"
 # 4. gta6 only: download the map tiles into /srv/gta6/data/tiles the first time.
 if [ "$APP" = gta6 ] && [ ! -d /srv/gta6/data/tiles/6 ]; then
-  bash "$REPO/scripts/fetch-tiles.sh" /srv/gta6/data/tiles
+  bash "$REPO/scripts/fetch-tiles.sh" game /srv/gta6/data/tiles
 fi
 
 echo

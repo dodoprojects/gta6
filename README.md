@@ -36,6 +36,8 @@ sudo bash /srv/deploy/gta6/server/setup.sh gta6
 Check: `systemctl is-active gta6` then open https://gta6.dodoprojects.co.uk
 
 If the tile download is interrupted, re-run `sudo bash /srv/deploy/gta6/scripts/fetch-tiles.sh`.
+Optional: self-host the Night map style too with `sudo bash /srv/deploy/gta6/scripts/fetch-tiles.sh night`
+(until then it loads from Open GTA 6 Map's site).
 Until the tiles are there, missing tiles load from GTADB's own server (turn off in `public/config.js`).
 
 ## Updating locations
@@ -45,6 +47,6 @@ Until the tiles are there, missing tiles load from GTADB's own server (turn off 
 ## Credits & licences
 
 - Map tiles and place data © GTADB.ORG and contributors (https://gtadb.org), CC BY 4.0 (see GTADB-LICENSE-DATA.txt). Map artwork © Rockstar Games.
-- Collectibles, activities, crime and secrets: Map data from Open GTA 6 Map (fbritoferreira, https://github.com/fbritoferreira/gta6), CC BY 4.0. Coordinates converted to GTADB's grid and categories renamed; screenshots load from their site.
+- Collectibles, activities, crime and secrets: Map data from Open GTA 6 Map (fbritoferreira, https://github.com/fbritoferreira/gta6), CC BY 4.0. Coordinates converted to GTADB's grid and categories renamed; screenshots load from their site. The Night map style is their tile set.
 - Icons: Phosphor (MIT). Leaflet (BSD-2), Leaflet.markercluster (MIT). Fonts: Anton, Inter (SIL OFL).
 - Unofficial fan project, not affiliated with Rockstar Games or Take-Two.

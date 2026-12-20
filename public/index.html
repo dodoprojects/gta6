@@ -49,9 +49,18 @@
     <label class="switch"><input type="checkbox" id="showLabels" checked><span></span>Place names</label>
   </div>
   <div id="cats"></div>
+  <details id="settings" class="settings">
+    <summary>Settings</summary>
+    <div class="set-row"><span class="set-lbl">Map</span><div class="seg" id="styleBtns"></div></div>
+    <div class="set-row"><span class="set-lbl">Icons</span><div class="seg"><button data-istyle="game">Game style</button><button data-istyle="badge">Badges</button></div></div>
+    <div class="set-row"><span class="set-lbl">Icon size</span><div class="seg"><button data-size="s">S</button><button data-size="m">M</button><button data-size="l">L</button><button data-size="xl">XL</button></div></div>
+    <div class="set-row"><span class="set-lbl">Backup</span><div class="seg"><button id="btnExport">Export</button><button id="btnImport">Import</button></div></div>
+    <p class="set-note">Backups hold this player's found items, pins and filters. Use them to move to another phone.</p>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </details>
   <p class="credits">
     Unofficial fan map. Map tiles &amp; places © <a href="https://gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> and contributors.
-    Collectibles, activities &amp; screenshots from <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira).
+    Collectibles, activities, screenshots &amp; night map from <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira).
     Both <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, converted for this map. Map artwork © Rockstar Games.
     Icons: <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor</a> (MIT).
   </p>

@@ -1,5 +1,5 @@
 // Leonida Map service worker: app shell precache, data stale-while-revalidate, tiles cache-first.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = `lm-shell-${VERSION}`, DATA = `lm-data-${VERSION}`, TILES = "lm-tiles-v1";
 const TILE_LIMIT = 4000;
 const SHELL_FILES = [
@@ -28,7 +28,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  const isTile = /\/tiles\/.*\.jpg$/.test(url.pathname);
+  const isTile = /\/tiles(-night)?\/.*\.(jpg|webp)$/.test(url.pathname);
 
   if (isTile) {
     e.respondWith(caches.open(TILES).then(async c => {

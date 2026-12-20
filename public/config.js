@@ -1,9 +1,23 @@
 // Edit these to suit your server.
 window.LEONIDA_CONFIG = {
-  // Self-hosted tiles (run scripts/fetch-tiles.sh once on the server to fill app/tiles/).
-  tileUrl: "tiles/{z}/{z},{y},{x}.jpg",
-  // Used only for tiles that fail to load locally. Set to "" to never hotlink GTADB's tile server.
-  fallbackTileUrl: "https://maps.gtadb.org/tiles/6/day/{z}/{z},{y},{x}.jpg",
-  maxNativeZoom: 6,  // highest zoom level the tiles exist at
-  maxZoom: 8         // how far you can zoom in (beyond native = upscaled)
+  maxZoom: 8,  // how far you can zoom in (beyond a style's own detail = upscaled)
+  styles: {
+    // In-game look. Self-hosted after scripts/fetch-tiles.sh; falls back to GTADB's tile server.
+    game: {
+      name: "In-game",
+      url: "tiles/{z}/{z},{y},{x}.jpg",
+      fallback: "https://maps.gtadb.org/tiles/6/day/{z}/{z},{y},{x}.jpg",
+      maxNativeZoom: 6,
+      background: "#2f90b0"
+    },
+    // Night map from Open GTA 6 Map (CC BY 4.0). Self-hosted after scripts/fetch-tiles.sh night;
+    // until then it loads from the project's own site, which invites reuse.
+    night: {
+      name: "Night",
+      url: "tiles-night/{z}/{z},{y},{x}.webp",
+      fallback: "https://gta6.fbritoferreira.com/tiles/night/{z}/{z},{y},{x}.webp",
+      maxNativeZoom: 5,
+      background: "#09182c"
+    }
+  }
 };
