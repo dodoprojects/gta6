@@ -22,14 +22,14 @@
   const TILE_BOUNDS = L.latLngBounds([-10112, -12032], [12032, 5120]);
 
   const map = L.map("map", {
-    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 60, wheelDebounceTime: 10,
+    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0, zoomDelta: 1, wheelPxPerZoomLevel: 60, wheelDebounceTime: 10,
     maxBounds: TILE_BOUNDS.pad(0.05), maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false,
     preferCanvas: false, tapHold: true
   });
 
   // ---------- map styles ----------
   const STYLES = CFG.styles || { game: { name: "In-game", url: CFG.tileUrl || "tiles/{z}/{z},{y},{x}.jpg", fallback: CFG.fallbackTileUrl, maxNativeZoom: CFG.maxNativeZoom || 6, background: "#2f90b0" } };
-  let tiles = null;
+  let tiles = null, backdrop = null;
   function setStyle(key) {
     if (!STYLES[key]) key = Object.keys(STYLES)[0];
     const st = STYLES[key];
@@ -44,6 +44,10 @@
       img.src = L.Util.template(st.fallback, e.coords);
     });
     if (tiles) map.removeLayer(tiles);
+    if (backdrop) map.removeLayer(backdrop);
+    // One low-detail picture of the whole map sits behind the detailed squares, so the hairline
+    // gaps the browser leaves between squares at in-between zoom levels show matching colours.
+    if (st.backdrop) backdrop = L.imageOverlay(st.backdrop.url, st.backdrop.bounds, { pane: "tilePane", zIndex: 0, interactive: false }).addTo(map);
     tiles = layer.addTo(map);
     map.getContainer().style.background = st.background || "";
     document.body.dataset.style = key;
