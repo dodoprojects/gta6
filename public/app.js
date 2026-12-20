@@ -1,0 +1,427 @@
+/* Leonida Map — unofficial GTA VI interactive map.
+   Coordinates are GTADB metres: x east, y north. Leaflet LatLng = [y, x]. */
+(function () {
+  "use strict";
+  const CFG = window.LEONIDA_CONFIG || {};
+  const $ = (s, el = document) => el.querySelector(s);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("lm." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("lm." + k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const isPhone = () => matchMedia("(max-width:700px)").matches;
+
+  // ---------- map ----------
+  // 1024 px at zoom 0 covers 32768 m, origin (0,0) at the centre — matches GTADB's tile pyramid.
+  const CRS = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(1 / 32, 512, -1 / 32, 512) });
+  const LEONIDA = L.latLngBounds([-8500, -9900], [10100, 3300]);
+  const TILE_BOUNDS = L.latLngBounds([-10112, -12032], [12032, 5120]);
+
+  const map = L.map("map", {
+    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+    maxBounds: TILE_BOUNDS.pad(0.05), maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false,
+    preferCanvas: false, tapHold: true
+  });
+
+  const tiles = L.tileLayer(CFG.tileUrl || "tiles/{z}/{z},{y},{x}.jpg", {
+    minZoom: 0, maxZoom: CFG.maxZoom || 8, maxNativeZoom: CFG.maxNativeZoom || 6, noWrap: true,
+    bounds: TILE_BOUNDS, keepBuffer: 3, updateWhenIdle: false
+  }).addTo(map);
+  if (CFG.fallbackTileUrl) {
+    tiles.on("tileerror", e => {
+      const img = e.tile;
+      if (img.dataset.fb) return;
+      img.dataset.fb = 1;
+      img.src = L.Util.template(CFG.fallbackTileUrl, e.coords);
+    });
+  }
+
+  const saved = store.get("view", null);
+  const hashView = parseHash();
+  if (hashView && hashView.x != null) map.setView([hashView.y, hashView.x], hashView.z);
+  else if (saved) map.setView([saved.y, saved.x], saved.z);
+  else map.fitBounds(LEONIDA, { animate: false });
+
+  // ---------- state ----------
+  let CATS = [], catById = {}, MARKERS = [], byId = {};
+  const found = new Set(store.get("found", []));
+  let custom = store.get("custom", []);
+  let enabled = store.get("enabled", null);
+  let hideFound = store.get("hideFound", false);
+  let showLabels = store.get("labels", true);
+  const layers = {};       // cat id -> layer group
+  const leafletMarkers = {}; // marker id -> L.Marker
+  let selectedId = null;
+
+  // ---------- icons ----------
+  const iconCache = {};
+  function blipHtml(cat, extra = "") {
+    return `<div class="blip ${extra}" style="--c:${cat.color}"><svg viewBox="0 0 256 256">${window.ICONS[cat.icon] || ""}</svg></div>`;
+  }
+  function iconFor(cat, isFound) {
+    const mini = cat.group === "Buildings";
+    const key = cat.id + (isFound ? ":f" : "");
+    if (!iconCache[key]) {
+      const s = mini ? 22 : 28;
+      iconCache[key] = L.divIcon({ className: "", html: blipHtml(cat, (mini ? "mini " : "") + (isFound ? "found" : "")), iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
+    }
+    return iconCache[key];
+  }
+  const clusterIcon = c => L.divIcon({ className: "", html: `<div class="cluster">${c.getChildCount()}</div>`, iconSize: [36, 36] });
+
+  // ---------- load data ----------
+  Promise.all([
+    fetch("data/categories.json").then(r => r.json()),
+    fetch("data/markers.json").then(r => r.json()),
+    fetch("data/labels.json").then(r => r.json())
+  ]).then(([cats, markers, labels]) => {
+    CATS = cats; CATS.forEach(c => (catById[c.id] = c));
+    MARKERS = markers;
+    custom.forEach(m => MARKERS.push(Object.assign({ c: "custom", custom: true }, m)));
+    MARKERS.forEach(m => (byId[m.id] = m));
+    catById.custom.count = custom.length;
+    if (!enabled) enabled = Object.fromEntries(CATS.map(c => [c.id, c.on]));
+    CATS.forEach(c => { if (!(c.id in enabled)) enabled[c.id] = c.on; });
+    buildLayers();
+    buildLegend();
+    buildLabels(labels);
+    buildSearchIndex();
+    updateStats();
+    restoreWaypoint();
+    if (hashView && hashView.id && byId[hashView.id]) select(hashView.id, true);
+  }).catch(err => toast("Couldn't load map data: " + err.message));
+
+  function buildLayers() {
+    CATS.forEach(cat => {
+      layers[cat.id] = cat.group === "Buildings"
+        ? L.markerClusterGroup({ iconCreateFunction: clusterIcon, showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 6, chunkedLoading: true })
+        : L.layerGroup();
+    });
+    MARKERS.forEach(addLeafletMarker);
+    CATS.forEach(cat => refreshCat(cat.id));
+  }
+  function addLeafletMarker(m) {
+    const cat = catById[m.c];
+    const mk = L.marker([m.y, m.x], { icon: iconFor(cat, found.has(m.id)), title: m.t, keyboard: false, riseOnHover: true });
+    mk.on("click", () => select(m.id));
+    leafletMarkers[m.id] = mk;
+  }
+  function refreshCat(id) {
+    const layer = layers[id];
+    if (!layer) return;
+    layer.clearLayers();
+    if (enabled[id]) {
+      const list = MARKERS.filter(m => m.c === id && !(hideFound && found.has(m.id))).map(m => leafletMarkers[m.id]);
+      if (layer.addLayers) layer.addLayers(list); else list.forEach(mk => layer.addLayer(mk));
+      if (!map.hasLayer(layer)) map.addLayer(layer);
+    } else if (map.hasLayer(layer)) map.removeLayer(layer);
+  }
+  function refreshAll() { CATS.forEach(c => refreshCat(c.id)); }
+
+  // ---------- legend ----------
+  const legend = $("#legend");
+  function buildLegend() {
+    const groups = {};
+    CATS.forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+    const wrap = $("#cats");
+    wrap.innerHTML = Object.entries(groups).map(([g, cs]) => `
+      <div class="group"><div class="group-h" data-group="${esc(g)}"><span>${esc(g)}</span><span>${cs.reduce((a, c) => a + c.count, 0)}</span></div>
+      ${cs.map(c => `<button class="cat ${enabled[c.id] ? "on" : ""}" data-cat="${c.id}" aria-pressed="${!!enabled[c.id]}">
+        ${blipHtml(c)}<span class="name">${esc(c.name)}</span><span class="count" data-count="${c.id}">${c.count}</span></button>`).join("")}
+      </div>`).join("");
+    wrap.onclick = e => {
+      const b = e.target.closest(".cat");
+      if (b) return setCat(b.dataset.cat, !enabled[b.dataset.cat]);
+      const g = e.target.closest(".group-h");
+      if (g) {
+        const cs = CATS.filter(c => c.group === g.dataset.group);
+        const turnOn = !cs.every(c => enabled[c.id]);
+        cs.forEach(c => setCat(c.id, turnOn, true));
+        saveEnabled();
+      }
+    };
+    $("#hideFound").checked = hideFound;
+    $("#showLabels").checked = showLabels;
+    document.body.classList.toggle("labels-off", !showLabels);
+  }
+  function setCat(id, on, noSave) {
+    enabled[id] = on;
+    const b = $(`.cat[data-cat="${id}"]`);
+    if (b) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    refreshCat(id);
+    if (!noSave) saveEnabled();
+  }
+  function saveEnabled() { store.set("enabled", enabled); }
+  $("#allOn").onclick = () => { CATS.forEach(c => setCat(c.id, true, true)); saveEnabled(); };
+  $("#allOff").onclick = () => { CATS.forEach(c => setCat(c.id, false, true)); saveEnabled(); };
+  $("#hideFound").onchange = e => { hideFound = e.target.checked; store.set("hideFound", hideFound); refreshAll(); };
+  $("#showLabels").onchange = e => { showLabels = e.target.checked; store.set("labels", showLabels); document.body.classList.toggle("labels-off", !showLabels); };
+  function toggleLegend(open) {
+    open = open == null ? !legend.classList.contains("open") : open;
+    legend.classList.toggle("open", open);
+    $("#btnLegend").setAttribute("aria-expanded", open);
+    if (open && isPhone()) closeCard();
+  }
+  $("#btnLegend").onclick = () => toggleLegend();
+  $("#btnCloseLegend").onclick = () => toggleLegend(false);
+  if (!isPhone()) toggleLegend(store.get("legendOpen", true));
+  legend.addEventListener("transitionend", () => store.set("legendOpen", legend.classList.contains("open")));
+
+  // ---------- place labels ----------
+  map.createPane("labels").style.zIndex = 650;
+  map.getPane("labels").style.pointerEvents = "none";
+  const labelLayer = L.layerGroup().addTo(map);
+  let LABELS = [];
+  function buildLabels(labels) {
+    LABELS = labels.map(l => ({ l, mk: L.marker([l.y, l.x], { interactive: false, keyboard: false, pane: "labels",
+      icon: L.divIcon({ className: "", iconSize: null, html: `<div class="plabel k-${l.k.replace(/\s+/g, "-")}">${esc(l.n)}</div>` }) }) }));
+    updateLabels();
+  }
+  function labelVisible(l, z) {
+    switch (l.k) {
+      case "county": return z < 2.75;
+      case "ocean": return z < 4;
+      case "major water": case "major natural": return z >= l.z - 0.5 && z < 5;
+      case "municipality": return z >= l.z - 0.5 && z >= 0.5 && z < 5.5;
+      case "property": return z >= Math.max(l.z, 4.5);
+      default: return z >= Math.max(l.z, 1.5);
+    }
+  }
+  function updateLabels() {
+    const z = map.getZoom();
+    LABELS.forEach(({ l, mk }) => {
+      const v = labelVisible(l, z);
+      if (v && !labelLayer.hasLayer(mk)) labelLayer.addLayer(mk);
+      else if (!v && labelLayer.hasLayer(mk)) labelLayer.removeLayer(mk);
+    });
+  }
+  function zoomClass() {
+    const z = map.getZoom(), el = map.getContainer();
+    el.classList.toggle("z-far", z < 2.5);
+    el.classList.toggle("z-mid", z >= 2.5 && z < 4);
+  }
+  map.on("zoomend", () => { updateLabels(); zoomClass(); });
+  zoomClass();
+
+  // ---------- selection / info card ----------
+  const card = $("#card");
+  function select(id, fly) {
+    const m = byId[id];
+    if (!m) return;
+    if (selectedId && leafletMarkers[selectedId]) { const el = leafletMarkers[selectedId].getElement(); if (el) el.classList.remove("sel"); }
+    selectedId = id;
+    if (!enabled[m.c]) setCat(m.c, true);
+    if (hideFound && found.has(id)) { hideFound = false; $("#hideFound").checked = false; store.set("hideFound", false); refreshAll(); }
+    const mk = leafletMarkers[id];
+    const go = () => {
+      const layer = layers[m.c];
+      const highlight = () => { const el = mk.getElement(); if (el) el.classList.add("sel"); };
+      if (layer.zoomToShowLayer) layer.zoomToShowLayer(mk, highlight); else highlight();
+    };
+    if (fly) map.flyTo([m.y, m.x], Math.max(map.getZoom(), 5), { duration: 0.8 }).once("moveend", go);
+    else go();
+    renderCard(m);
+    history.replaceState(null, "", "#id=" + encodeURIComponent(id));
+    if (isPhone()) toggleLegend(false);
+  }
+  function closeCard() {
+    card.hidden = true;
+    if (selectedId && leafletMarkers[selectedId]) { const el = leafletMarkers[selectedId].getElement(); if (el) el.classList.remove("sel"); }
+    selectedId = null;
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  const ICON = {
+    check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>',
+    globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  };
+  const WARN = new Set(["unconfirmed", "demolished", "closed", "construction"]);
+  function renderCard(m) {
+    const cat = catById[m.c];
+    const isFound = found.has(m.id);
+    const tags = (m.g || []).map(t => `<span class="tag ${WARN.has(t) ? "warn" : ""}">${esc(t)}</span>`).join("")
+      + (m.ch || []).map(c => `<span class="tag char">${esc(c)}</span>`).join("");
+    const real = m.r ? `<div class="field"><div class="lbl">Real-life inspiration</div>${esc(m.r)}</div>` : "";
+    const note = m.custom ? `<div class="field"><div class="lbl">Name</div><input type="text" id="customName" value="${esc(m.t)}" maxlength="60"></div>` : "";
+    card.style.setProperty("--c", cat.color);
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="kicker">${blipHtml(cat, "mini")}${esc(cat.name)}</div>
+        <h3>${esc(m.t)}</h3>
+        ${m.a ? `<div class="area">${esc(m.a)}</div>` : ""}
+        <button class="iconbtn small close" aria-label="Close">${ICON.close}</button>
+      </div>
+      <div class="card-body">
+        ${tags ? `<div class="tags">${tags}</div>` : ""}
+        ${real}${note}
+        <div class="actions">
+          ${m.custom ? "" : `<button class="btn ${isFound ? "done" : ""}" data-act="found">${ICON.check}${isFound ? "Found" : "Mark found"}</button>`}
+          <button class="btn primary" data-act="waypoint">${ICON.pin}Set waypoint</button>
+          <button class="btn" data-act="share">${ICON.share}Share</button>
+          ${m.ll ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${m.ll[0]},${m.ll[1]}">${ICON.globe}Real place</a>` : ""}
+          ${m.custom ? `<button class="btn" data-act="delete">${ICON.trash}Delete</button>` : ""}
+        </div>
+        <div class="field" style="color:var(--muted);font-size:12px">X ${Math.round(m.x)} · Y ${Math.round(m.y)}</div>
+      </div>`;
+    card.hidden = false;
+    card.querySelector(".close").onclick = closeCard;
+    card.querySelector(".actions").onclick = e => {
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      const act = b.dataset.act;
+      if (act === "found") toggleFound(m.id);
+      if (act === "waypoint") setWaypoint([m.y, m.x]);
+      if (act === "share") share(m);
+      if (act === "delete") deleteCustom(m.id);
+    };
+    const nameInput = $("#customName", card);
+    if (nameInput) nameInput.onchange = () => { m.t = nameInput.value.trim() || "My marker"; saveCustom(); leafletMarkers[m.id].options.title = m.t; renderCard(m); buildSearchIndex(); };
+  }
+  function toggleFound(id) {
+    if (found.has(id)) found.delete(id); else found.add(id);
+    store.set("found", [...found]);
+    const m = byId[id];
+    leafletMarkers[id].setIcon(iconFor(catById[m.c], found.has(id)));
+    const el = leafletMarkers[id].getElement(); if (el && id === selectedId) el.classList.add("sel");
+    renderCard(m);
+    updateStats();
+    if (hideFound && found.has(id)) { refreshCat(m.c); toast("Marked found — hidden from map"); }
+  }
+  function share(m) {
+    const url = location.origin + location.pathname + "#id=" + encodeURIComponent(m.id);
+    if (navigator.share) navigator.share({ title: m.t, text: `${m.t}${m.a ? " — " + m.a : ""}`, url }).catch(() => {});
+    else navigator.clipboard.writeText(url).then(() => toast("Link copied"), () => toast(url));
+  }
+
+  // ---------- custom markers ----------
+  function saveCustom() {
+    custom = MARKERS.filter(m => m.custom).map(({ id, t, x, y }) => ({ id, t, x, y }));
+    store.set("custom", custom);
+    catById.custom.count = custom.length;
+    const cnt = $('[data-count="custom"]'); if (cnt) cnt.textContent = custom.length;
+    const gh = $('.group-h[data-group="Mine"] span:last-child'); if (gh) gh.textContent = custom.length;
+  }
+  function addCustom(latlng) {
+    const m = { id: "U" + Date.now().toString(36), t: "My marker", a: "", x: +latlng.lng.toFixed(1), y: +latlng.lat.toFixed(1), c: "custom", custom: true };
+    MARKERS.push(m); byId[m.id] = m;
+    addLeafletMarker(m);
+    saveCustom();
+    if (!enabled.custom) setCat("custom", true); else refreshCat("custom");
+    select(m.id);
+    setTimeout(() => { const i = $("#customName"); if (i) { i.focus(); i.select(); } }, 50);
+  }
+  function deleteCustom(id) {
+    MARKERS = MARKERS.filter(m => m.id !== id); delete byId[id];
+    layers.custom.removeLayer(leafletMarkers[id]); delete leafletMarkers[id];
+    saveCustom(); closeCard(); buildSearchIndex();
+  }
+  $("#btnAdd").onclick = () => addCustom(map.getCenter());
+  map.on("contextmenu", e => addCustom(e.latlng));
+
+  // ---------- waypoint ----------
+  let wpMarker = null;
+  const wpIcon = L.divIcon({ className: "", iconSize: [34, 42], iconAnchor: [17, 40],
+    html: `<div class="waypoint"><div class="pulse"></div><svg viewBox="0 0 34 42"><path d="M17 40C17 40 3 25 3 15a14 14 0 0 1 28 0c0 10-14 25-14 25z" fill="#9b4dff"/><circle cx="17" cy="15" r="5" fill="#fff" stroke="none"/></svg></div>` });
+  function setWaypoint(ll, quiet) {
+    if (wpMarker) map.removeLayer(wpMarker);
+    wpMarker = L.marker(ll, { icon: wpIcon, interactive: true, zIndexOffset: 1000 }).addTo(map);
+    wpMarker.on("click", () => map.flyTo(ll, Math.max(map.getZoom(), 5)));
+    store.set("wp", ll);
+    $("#btnWaypointClear").hidden = false;
+    if (!quiet) toast("Waypoint set");
+  }
+  function restoreWaypoint() { const wp = store.get("wp", null); if (wp) setWaypoint(wp, true); }
+  $("#btnWaypointClear").onclick = () => { if (wpMarker) map.removeLayer(wpMarker); wpMarker = null; store.set("wp", null); $("#btnWaypointClear").hidden = true; };
+
+  // ---------- search ----------
+  let INDEX = [];
+  function norm(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function buildSearchIndex() {
+    INDEX = MARKERS.map(m => ({ m, t: norm(m.t), a: norm(m.a), r: norm(m.r), c: norm(catById[m.c].name) }));
+  }
+  const q = $("#q"), results = $("#results");
+  let active = -1, current = [];
+  function runSearch() {
+    const s = norm(q.value.trim());
+    if (s.length < 2) { results.hidden = true; return; }
+    const words = s.split(/\s+/);
+    const scored = [];
+    for (const e of INDEX) {
+      const hay = e.t + " " + e.a + " " + e.c + " " + e.r;
+      if (!words.every(w => hay.includes(w))) continue;
+      let sc = 0;
+      if (e.t.startsWith(s)) sc += 100; else if (e.t.includes(s)) sc += 60;
+      if (e.c.includes(s)) sc += 40;
+      if (e.a.includes(s)) sc += 20;
+      if (e.m.c !== "building") sc += 15;
+      if (e.m.t === "Unnamed building") sc -= 30;
+      scored.push([sc, e.m]);
+    }
+    scored.sort((a, b) => b[0] - a[0]);
+    current = scored.slice(0, 40).map(x => x[1]);
+    active = -1;
+    results.innerHTML = current.length ? current.map((m, i) => `<li role="option" data-i="${i}">${blipHtml(catById[m.c], "mini")}<div><div class="r-t">${esc(m.t)}</div><div class="r-a">${esc(m.a || catById[m.c].name)}</div></div></li>`).join("")
+      : `<li class="empty">No places match “${esc(q.value)}”</li>`;
+    results.hidden = false;
+  }
+  q.addEventListener("input", runSearch);
+  q.addEventListener("focus", runSearch);
+  q.addEventListener("keydown", e => {
+    const items = results.querySelectorAll("li[data-i]");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      active = Math.max(0, Math.min(items.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
+      items.forEach((li, i) => li.setAttribute("aria-selected", i === active));
+      if (items[active]) items[active].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      const m = current[active >= 0 ? active : 0];
+      if (m) pick(m);
+    } else if (e.key === "Escape") { results.hidden = true; q.blur(); }
+  });
+  results.addEventListener("click", e => { const li = e.target.closest("li[data-i]"); if (li) pick(current[+li.dataset.i]); });
+  document.addEventListener("click", e => { if (!e.target.closest(".search")) results.hidden = true; });
+  function pick(m) { results.hidden = true; q.blur(); select(m.id, true); }
+
+  // ---------- HUD ----------
+  const coords = $("#coords");
+  const showXY = ll => (coords.textContent = `X ${Math.round(ll.lng)} · Y ${Math.round(ll.lat)}`);
+  map.on("mousemove", e => showXY(e.latlng));
+  map.on("move", () => { if (isPhone()) showXY(map.getCenter()); });
+  showXY(map.getCenter());
+  function updateStats() {
+    const total = MARKERS.filter(m => !m.custom && catById[m.c].group !== "Buildings").length;
+    const n = [...found].filter(id => byId[id] && catById[byId[id].c].group !== "Buildings").length;
+    $("#stats").textContent = n ? `FOUND ${n} / ${total}` : "";
+  }
+  map.on("moveend", () => { const c = map.getCenter(); store.set("view", { x: c.lng, y: c.lat, z: map.getZoom() }); });
+  map.on("click", () => { if (!card.hidden) closeCard(); });
+  $("#btnHome").onclick = () => map.flyToBounds(LEONIDA, { duration: 0.8 });
+
+  function parseHash() {
+    const h = location.hash.slice(1);
+    if (!h) return null;
+    if (h.startsWith("id=")) return { id: decodeURIComponent(h.slice(3)) };
+    const p = h.split(",").map(Number);
+    return p.length === 3 && p.every(isFinite) ? { x: p[0], y: p[1], z: p[2] } : null;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2200);
+  }
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input")) return;
+    if (e.key === "Escape") closeCard();
+    if (e.key === "/" ) { e.preventDefault(); q.focus(); }
+    if (e.key === "l" || e.key === "L") toggleLegend();
+  });
+
+  // ---------- PWA ----------
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();

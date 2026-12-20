@@ -1,0 +1,23 @@
+# Tells Linux how to run the Leonida Map (gta6) app in the background and restart it if it stops.
+[Unit]
+Description=Leonida Map (gta6) app
+After=network.target
+
+[Service]
+User=gta6app
+Group=gta6app
+WorkingDirectory=/srv/gta6
+Environment=PORT=3010
+ExecStart=/usr/bin/node /srv/gta6/server.js
+Restart=on-failure
+RestartSec=3
+
+# Lock the app down: it only reads files, and can only write to its own data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/gta6/data
+
+[Install]
+WantedBy=multi-user.target

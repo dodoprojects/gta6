@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Leonida Map</title>
+<meta name="description" content="Unofficial interactive map of Leonida and Vice City with every mapped location.">
+<meta name="theme-color" content="#0b0710">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leonida Map">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="map" aria-label="Map of Leonida"></div>
+
+<header class="topbar">
+  <button class="iconbtn" id="btnLegend" aria-label="Show map legend" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="brand"><span class="brand-main">LEONIDA</span><span class="brand-sub">MAP</span></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" class="search-ico"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search places, shops, real-life spots…" autocomplete="off" spellcheck="false" aria-label="Search the map">
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+</header>
+
+<aside id="legend" class="panel legend" aria-label="Map legend">
+  <div class="panel-head">
+    <h2>Legend</h2>
+    <button class="iconbtn small" id="btnCloseLegend" aria-label="Close legend"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="legend-actions">
+    <button id="allOn">Show all</button>
+    <button id="allOff">Hide all</button>
+    <label class="switch"><input type="checkbox" id="hideFound"><span></span>Hide found</label>
+  </div>
+  <div class="legend-actions">
+    <label class="switch"><input type="checkbox" id="showLabels" checked><span></span>Place names</label>
+  </div>
+  <div id="cats"></div>
+  <p class="credits">
+    Unofficial fan map. Map tiles &amp; location data © <a href="https://gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> and contributors,
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Map artwork © Rockstar Games.
+    Icons: <a href="https://phosphoricons.com" target="_blank" rel="noopener">Phosphor</a> (MIT).
+  </p>
+</aside>
+
+<section id="card" class="panel card" hidden aria-live="polite"></section>
+
+<div class="hud">
+  <div id="coords" class="coords">X 0 · Y 0</div>
+  <div id="stats" class="stats"></div>
+</div>
+
+<div class="fabs">
+  <button class="fab" id="btnWaypointClear" hidden aria-label="Clear waypoint" title="Clear waypoint">
+    <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9 7l6 6M15 7l-6 6"/></svg>
+  </button>
+  <button class="fab" id="btnAdd" aria-label="Add your own marker" title="Add marker at map centre">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button class="fab" id="btnHome" aria-label="Show all of Leonida" title="Show all of Leonida">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
