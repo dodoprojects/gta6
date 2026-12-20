@@ -6,7 +6,7 @@
   "color": "#3ddc84",
   "icon": "house-line",
   "on": true,
-  "count": 4
+  "count": 31
  },
  {
   "id": "characters",
@@ -16,6 +16,393 @@
   "icon": "user",
   "on": true,
   "count": 12
+ },
+ {
+  "id": "o-package",
+  "name": "Hidden packages",
+  "group": "Collectibles",
+  "color": "#ffb703",
+  "icon": "package",
+  "on": true,
+  "count": 374
+ },
+ {
+  "id": "o-meteorite",
+  "name": "Meteorites",
+  "group": "Collectibles",
+  "color": "#b5179e",
+  "icon": "shooting-star",
+  "on": true,
+  "count": 328
+ },
+ {
+  "id": "o-flamingo",
+  "name": "Cocaine flamingos",
+  "group": "Collectibles",
+  "color": "#ff6fae",
+  "icon": "bird",
+  "on": false,
+  "count": 132
+ },
+ {
+  "id": "o-card",
+  "name": "Collectible cards",
+  "group": "Collectibles",
+  "color": "#ffd166",
+  "icon": "cards",
+  "on": false,
+  "count": 596
+ },
+ {
+  "id": "o-magazine",
+  "name": "Magazines, books & comics",
+  "group": "Collectibles",
+  "color": "#c77dff",
+  "icon": "book-open",
+  "on": false,
+  "count": 200
+ },
+ {
+  "id": "o-streetart",
+  "name": "Ahol street art",
+  "group": "Collectibles",
+  "color": "#06d6a0",
+  "icon": "palette",
+  "on": false,
+  "count": 112
+ },
+ {
+  "id": "o-mural",
+  "name": "1010 murals",
+  "group": "Collectibles",
+  "color": "#ff5d8f",
+  "icon": "paint-brush",
+  "on": false,
+  "count": 5
+ },
+ {
+  "id": "o-bookswap",
+  "name": "Book swaps",
+  "group": "Collectibles",
+  "color": "#9d4edd",
+  "icon": "books",
+  "on": false,
+  "count": 8
+ },
+ {
+  "id": "o-playlist",
+  "name": "Unique playlists",
+  "group": "Collectibles",
+  "color": "#e76f51",
+  "icon": "music-note",
+  "on": false,
+  "count": 7
+ },
+ {
+  "id": "o-waink",
+  "name": "WAiNK scans",
+  "group": "Collectibles",
+  "color": "#7ae582",
+  "icon": "camera",
+  "on": false,
+  "count": 127
+ },
+ {
+  "id": "o-doubloon",
+  "name": "Doubloons",
+  "group": "Collectibles",
+  "color": "#d4a373",
+  "icon": "coin",
+  "on": false,
+  "count": 90
+ },
+ {
+  "id": "o-treasure",
+  "name": "Treasures",
+  "group": "Collectibles",
+  "color": "#e0a100",
+  "icon": "treasure-chest",
+  "on": false,
+  "count": 45
+ },
+ {
+  "id": "o-underwater",
+  "name": "Underwater discoveries",
+  "group": "Collectibles",
+  "color": "#2a9df4",
+  "icon": "anchor",
+  "on": false,
+  "count": 33
+ },
+ {
+  "id": "o-bottle",
+  "name": "Messages in a bottle",
+  "group": "Collectibles",
+  "color": "#48cae4",
+  "icon": "scroll",
+  "on": false,
+  "count": 6
+ },
+ {
+  "id": "o-watch",
+  "name": "Luxury watches",
+  "group": "Collectibles",
+  "color": "#e0e1dd",
+  "icon": "watch",
+  "on": false,
+  "count": 43
+ },
+ {
+  "id": "o-clothing",
+  "name": "Clothing pickups",
+  "group": "Collectibles",
+  "color": "#f28482",
+  "icon": "coat-hanger",
+  "on": false,
+  "count": 87
+ },
+ {
+  "id": "o-vehicle",
+  "name": "Standout vehicles",
+  "group": "Collectibles",
+  "color": "#f72585",
+  "icon": "car",
+  "on": false,
+  "count": 863
+ },
+ {
+  "id": "o-scoop",
+  "name": "SCOOP containers",
+  "group": "Loot",
+  "color": "#fb8500",
+  "icon": "archive",
+  "on": false,
+  "count": 412
+ },
+ {
+  "id": "o-loot",
+  "name": "Yellow loot boxes",
+  "group": "Loot",
+  "color": "#ffe066",
+  "icon": "cube",
+  "on": false,
+  "count": 1078
+ },
+ {
+  "id": "o-weapon",
+  "name": "Weapon pickups",
+  "group": "Loot",
+  "color": "#8d99ae",
+  "icon": "crosshair-simple",
+  "on": false,
+  "count": 360
+ },
+ {
+  "id": "o-stunt",
+  "name": "Stunt jumps",
+  "group": "Activities",
+  "color": "#ef476f",
+  "icon": "arrow-fat-line-up",
+  "on": false,
+  "count": 130
+ },
+ {
+  "id": "o-bridge",
+  "name": "Under the bridge",
+  "group": "Activities",
+  "color": "#4361ee",
+  "icon": "bridge",
+  "on": false,
+  "count": 202
+ },
+ {
+  "id": "o-basejump",
+  "name": "BASE jumps",
+  "group": "Activities",
+  "color": "#3a86ff",
+  "icon": "parachute",
+  "on": false,
+  "count": 65
+ },
+ {
+  "id": "o-knife",
+  "name": "Knife flights",
+  "group": "Activities",
+  "color": "#4895ef",
+  "icon": "knife",
+  "on": false,
+  "count": 40
+ },
+ {
+  "id": "o-race",
+  "name": "Races",
+  "group": "Activities",
+  "color": "#06d6a0",
+  "icon": "flag-checkered",
+  "on": false,
+  "count": 56
+ },
+ {
+  "id": "o-drone",
+  "name": "Drone time trials",
+  "group": "Activities",
+  "color": "#90e0ef",
+  "icon": "drone",
+  "on": false,
+  "count": 42
+ },
+ {
+  "id": "o-hoop",
+  "name": "Basketball hoops",
+  "group": "Activities",
+  "color": "#fb8500",
+  "icon": "basketball",
+  "on": false,
+  "count": 100
+ },
+ {
+  "id": "o-range",
+  "name": "Shooting ranges",
+  "group": "Activities",
+  "color": "#adb5bd",
+  "icon": "target",
+  "on": false,
+  "count": 15
+ },
+ {
+  "id": "o-bret",
+  "name": "Bret's target decks",
+  "group": "Activities",
+  "color": "#a3b18a",
+  "icon": "paw-print",
+  "on": false,
+  "count": 15
+ },
+ {
+  "id": "o-arcade",
+  "name": "Arcade, pool & mini golf",
+  "group": "Activities",
+  "color": "#b8c0ff",
+  "icon": "game-controller",
+  "on": false,
+  "count": 51
+ },
+ {
+  "id": "o-meditation",
+  "name": "Meditation spots",
+  "group": "Activities",
+  "color": "#4cc9f0",
+  "icon": "flower-lotus",
+  "on": false,
+  "count": 11
+ },
+ {
+  "id": "o-fishing",
+  "name": "Fishing spots",
+  "group": "Activities",
+  "color": "#00b4d8",
+  "icon": "fish",
+  "on": false,
+  "count": 39
+ },
+ {
+  "id": "o-hunting",
+  "name": "Hunting",
+  "group": "Activities",
+  "color": "#6a994e",
+  "icon": "paw-print",
+  "on": false,
+  "count": 98
+ },
+ {
+  "id": "o-event",
+  "name": "Random events",
+  "group": "Activities",
+  "color": "#ff006e",
+  "icon": "lightning",
+  "on": false,
+  "count": 1119
+ },
+ {
+  "id": "o-safe",
+  "name": "Safes",
+  "group": "Crime",
+  "color": "#c9a227",
+  "icon": "lock-key",
+  "on": false,
+  "count": 335
+ },
+ {
+  "id": "o-towatm",
+  "name": "Towable ATMs",
+  "group": "Crime",
+  "color": "#2ec4b6",
+  "icon": "credit-card",
+  "on": false,
+  "count": 121
+ },
+ {
+  "id": "o-store",
+  "name": "Stores to stick up",
+  "group": "Crime",
+  "color": "#8ecae6",
+  "icon": "cash-register",
+  "on": false,
+  "count": 87
+ },
+ {
+  "id": "o-smash",
+  "name": "Smash 'n' Grabs",
+  "group": "Crime",
+  "color": "#f77f00",
+  "icon": "hammer",
+  "on": false,
+  "count": 35
+ },
+ {
+  "id": "o-gang",
+  "name": "Gang operations",
+  "group": "Crime",
+  "color": "#d62828",
+  "icon": "skull",
+  "on": false,
+  "count": 42
+ },
+ {
+  "id": "o-kittylab",
+  "name": "Kitty Litter labs",
+  "group": "Crime",
+  "color": "#c86bfa",
+  "icon": "flask",
+  "on": false,
+  "count": 20
+ },
+ {
+  "id": "o-fence",
+  "name": "Fences",
+  "group": "Crime",
+  "color": "#9a8c98",
+  "icon": "handshake",
+  "on": false,
+  "count": 33
+ },
+ {
+  "id": "o-easteregg",
+  "name": "Secrets & easter eggs",
+  "group": "Secrets",
+  "color": "#b5e48c",
+  "icon": "egg",
+  "on": false,
+  "count": 278
+ },
+ {
+  "id": "o-other",
+  "name": "Other finds",
+  "group": "Secrets",
+  "color": "#ffffff",
+  "icon": "question",
+  "on": false,
+  "count": 69
  },
  {
   "id": "ammunation",

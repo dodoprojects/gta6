@@ -1,9 +1,63 @@
-"""Build app/data/*.json from GTADB (CC BY 4.0) landmark + label data, and app/icons.js from Phosphor (MIT)."""
+"""Build public/places/*.json from GTADB (CC BY 4.0) landmarks + labels and Open GTA 6 Map (CC BY 4.0) collectibles,
+and public/icons.js from Phosphor (MIT).
+Usage: build_data.py GTADB_DIR APP_DIR [PHOSPHOR_FILL_DIR] [--ogm OPEN_GTA6_MAP_DIR]"""
 import json, re, sys, os, collections
 
-SRC = sys.argv[1]          # gtadb.org checkout
-APP = sys.argv[2]          # app dir
-PHOS = sys.argv[3] if len(sys.argv) > 3 else None  # phosphor fill dir (only needed to rebuild icons.js)
+args = sys.argv[1:]
+OGM = None
+if "--ogm" in args:
+    i = args.index("--ogm"); OGM = args[i + 1]; del args[i:i + 2]
+SRC = args[0]              # gtadb.org checkout
+APP = args[1]              # app dir
+PHOS = args[2] if len(args) > 2 else None  # phosphor fill dir (only needed to rebuild icons.js)
+
+# Open GTA 6 Map kinds we import: id -> (name, group, icon, default on). Their "Places" kinds are skipped
+# (GTADB's shops and places already cover those, with real-life details); banks and payday loans likewise.
+OGM_KINDS = {
+    "package":   ("Hidden packages", "Collectibles", "package", True),
+    "meteorite": ("Meteorites", "Collectibles", "shooting-star", True),
+    "flamingo":  ("Cocaine flamingos", "Collectibles", "bird", False),
+    "card":      ("Collectible cards", "Collectibles", "cards", False),
+    "magazine":  ("Magazines, books & comics", "Collectibles", "book-open", False),
+    "streetart": ("Ahol street art", "Collectibles", "palette", False),
+    "mural":     ("1010 murals", "Collectibles", "paint-brush", False),
+    "bookswap":  ("Book swaps", "Collectibles", "books", False),
+    "playlist":  ("Unique playlists", "Collectibles", "music-note", False),
+    "waink":     ("WAiNK scans", "Collectibles", "camera", False),
+    "doubloon":  ("Doubloons", "Collectibles", "coin", False),
+    "treasure":  ("Treasures", "Collectibles", "treasure-chest", False),
+    "underwater":("Underwater discoveries", "Collectibles", "anchor", False),
+    "bottle":    ("Messages in a bottle", "Collectibles", "scroll", False),
+    "watch":     ("Luxury watches", "Collectibles", "watch", False),
+    "clothing":  ("Clothing pickups", "Collectibles", "coat-hanger", False),
+    "vehicle":   ("Standout vehicles", "Collectibles", "car", False),
+    "scoop":     ("SCOOP containers", "Loot", "archive", False),
+    "loot":      ("Yellow loot boxes", "Loot", "cube", False),
+    "weapon":    ("Weapon pickups", "Loot", "crosshair-simple", False),
+    "stunt":     ("Stunt jumps", "Activities", "arrow-fat-line-up", False),
+    "bridge":    ("Under the bridge", "Activities", "bridge", False),
+    "basejump":  ("BASE jumps", "Activities", "parachute", False),
+    "knife":     ("Knife flights", "Activities", "knife", False),
+    "race":      ("Races", "Activities", "flag-checkered", False),
+    "drone":     ("Drone time trials", "Activities", "drone", False),
+    "hoop":      ("Basketball hoops", "Activities", "basketball", False),
+    "range":     ("Shooting ranges", "Activities", "target", False),
+    "bret":      ("Bret's target decks", "Activities", "paw-print", False),
+    "arcade":    ("Arcade, pool & mini golf", "Activities", "game-controller", False),
+    "meditation":("Meditation spots", "Activities", "flower-lotus", False),
+    "fishing":   ("Fishing spots", "Activities", "fish", False),
+    "hunting":   ("Hunting", "Activities", "paw-print", False),
+    "event":     ("Random events", "Activities", "lightning", False),
+    "safe":      ("Safes", "Crime", "lock-key", False),
+    "towatm":    ("Towable ATMs", "Crime", "credit-card", False),
+    "store":     ("Stores to stick up", "Crime", "cash-register", False),
+    "smash":     ("Smash 'n' Grabs", "Crime", "hammer", False),
+    "gang":      ("Gang operations", "Crime", "skull", False),
+    "kittylab":  ("Kitty Litter labs", "Crime", "flask", False),
+    "fence":     ("Fences", "Crime", "handshake", False),
+    "easteregg": ("Secrets & easter eggs", "Secrets", "egg", False),
+    "other":     ("Other finds", "Secrets", "question", False),
+}
 
 # id, name, group, colour, phosphor icon, matching '#' tags, default visible
 CATS = [
@@ -48,6 +102,14 @@ CATS = [
     ("building",   "Other mapped buildings","Buildings",    "#9a9a9a", "buildings",   [], False),
     ("custom",     "My markers",        "Mine",             "#ff2e88", "map-pin",     [], True),
 ]
+ogm_colours = {}
+if OGM:
+    for k in json.load(open(os.path.join(OGM, "public/data/categories.json")))["kinds"]:
+        ogm_colours[k["key"]] = k.get("colour") or "#ffffff"
+    extra = [("o-" + k, v[0], v[1], ogm_colours.get(k, "#ffffff"), v[2], [], v[3]) for k, v in OGM_KINDS.items()]
+    cut = next(i for i, c in enumerate(CATS) if c[2] == "Buildings")
+    # Story, Weapons... first; then the hidden stuff; then the GTADB places
+    CATS = CATS[:2] + extra + CATS[2:]
 tag2cat = {}
 for c in CATS:
     for t in c[5]:
@@ -96,13 +158,38 @@ for lid, v in d.items():
     markers.append(m)
     counts[cat] += 1
 
+# ---- Open GTA 6 Map collectibles, activities, crime, secrets ----
+if OGM:
+    for l in json.load(open(os.path.join(OGM, "public/data/locations.json"))):
+        k = l.get("kind")
+        if k == "safehouse":
+            cat = "safehouse"
+        elif k in OGM_KINDS:
+            cat = "o-" + k
+        else:
+            continue
+        gx, gy = l["x"] * 32 - 16384, 16384 - l["y"] * 32   # their map units -> game metres (same grid as GTADB)
+        name = (l.get("name") or l.get("type") or "").strip() or OGM_KINDS.get(k, ("Safehouse",))[0]
+        m = {"id": "O:" + l["id"], "t": name, "a": l.get("area") or "", "x": round(gx, 1), "y": round(gy, 1), "c": cat, "o": 1}
+        if l.get("type") and l["type"] != name:
+            m["ty"] = l["type"]
+        if l.get("description"):
+            m["d"] = l["description"]
+        if l.get("screenshot"):
+            m["s"] = l["screenshot"]
+        if l.get("edition"):
+            m["g"] = [l["edition"] + " edition"]
+        markers.append(m)
+        counts[cat] += 1
+
 labels = json.load(open(os.path.join(SRC, "leonida/data/place-labels.json")))["labels"]
 labels = [{"n": l["name"], "x": round(l["point"][0], 1), "y": round(l["point"][1], 1), "k": l["kind"], "z": l.get("minZoom", 0)} for l in labels]
 
 os.makedirs(os.path.join(APP, "places"), exist_ok=True)
 json.dump(markers, open(os.path.join(APP, "places/markers.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 json.dump(labels, open(os.path.join(APP, "places/labels.json"), "w"), separators=(",", ":"), ensure_ascii=False)
-cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": c[4], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS]
+cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": c[4], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
+        if counts.get(c[0], 0) or c[0] == "custom"]
 json.dump(cats, open(os.path.join(APP, "places/categories.json"), "w"), indent=1, ensure_ascii=False)
 
 # icon paths

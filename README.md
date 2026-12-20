@@ -9,7 +9,7 @@ with auto-deploy from `main` (see `server/autodeploy.sh`).
 - `gta6.service` the systemd unit (user `gta6app`, port 3010)
 - `server/` auto-deploy + one-time setup (same as gym/life/nyk, plus `gta6`)
 - `scripts/fetch-tiles.sh` downloads the map tiles (run by setup the first time)
-- `scripts/update-data.sh` rebuilds `public/places` from the latest GTADB locations
+- `scripts/update-data.sh` rebuilds `public/places` from the latest GTADB places and Open GTA 6 Map collectibles
 
 ## Server setup (one-off)
 
@@ -44,6 +44,7 @@ Until the tiles are there, missing tiles load from GTADB's own server (turn off 
 
 ## Credits & licences
 
-- Map tiles and location data © GTADB.ORG and contributors (https://gtadb.org), CC BY 4.0 (see GTADB-LICENSE-DATA.txt). Map artwork © Rockstar Games.
+- Map tiles and place data © GTADB.ORG and contributors (https://gtadb.org), CC BY 4.0 (see GTADB-LICENSE-DATA.txt). Map artwork © Rockstar Games.
+- Collectibles, activities, crime and secrets: Map data from Open GTA 6 Map (fbritoferreira, https://github.com/fbritoferreira/gta6), CC BY 4.0. Coordinates converted to GTADB's grid and categories renamed; screenshots load from their site.
 - Icons: Phosphor (MIT). Leaflet (BSD-2), Leaflet.markercluster (MIT). Fonts: Anton, Inter (SIL OFL).
 - Unofficial fan project, not affiliated with Rockstar Games or Take-Two.

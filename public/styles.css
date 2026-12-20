@@ -52,6 +52,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .legend-actions{display:flex;gap:6px;align-items:center;padding:4px 16px 8px;flex-wrap:wrap}
 .legend-actions button{background:transparent;border:1px solid var(--line);padding:5px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .legend-actions button:hover{border-color:var(--pink)}
+.player-row{gap:10px}
+.player-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+#player{flex:1;height:34px;background:#160f1b;color:var(--text);border:1px solid var(--line);border-radius:0;padding:0 8px;font:inherit;font-size:14px}
 .switch{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-left:auto;cursor:pointer;user-select:none}
 .legend-actions .switch:only-child{margin-left:0}
 .switch input{display:none}
@@ -109,6 +112,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .tag{font-size:11px;padding:3px 7px;border:1px solid var(--line);text-transform:capitalize;color:#ddd}
 .tag.warn{border-color:#ffb000;color:#ffcf66}
 .tag.char{border-color:var(--pink);color:#ff8cc0}
+.shot{display:block;margin:-2px 0 0;background:#000;border:1px solid var(--line)}
+.shot img{display:block;width:100%;max-height:220px;object-fit:cover}
+.desc{line-height:1.45}
+.src{font-size:11px;color:var(--muted)}
 .field .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none;color:var(--text)}

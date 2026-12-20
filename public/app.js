@@ -8,6 +8,10 @@
     get(k, d) { try { const v = localStorage.getItem("lm." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("lm." + k, JSON.stringify(v)); } catch (e) {} }
   };
+  // Player profiles: each keeps its own found items, pins and filters on this device.
+  const PROFILE = store.get("profile", "default");
+  const pkey = k => (PROFILE === "default" ? k : PROFILE + "." + k);
+  const pstore = { get: (k, d) => store.get(pkey(k), d), set: (k, v) => store.set(pkey(k), v) };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const isPhone = () => matchMedia("(max-width:700px)").matches;
 
@@ -44,10 +48,10 @@
 
   // ---------- state ----------
   let CATS = [], catById = {}, MARKERS = [], byId = {};
-  const found = new Set(store.get("found", []));
-  let custom = store.get("custom", []);
-  let enabled = store.get("enabled", null);
-  let hideFound = store.get("hideFound", false);
+  const found = new Set(pstore.get("found", []));
+  let custom = pstore.get("custom", []);
+  let enabled = pstore.get("enabled", null);
+  let hideFound = pstore.get("hideFound", false);
   let showLabels = store.get("labels", true);
   const layers = {};       // cat id -> layer group
   const leafletMarkers = {}; // marker id -> L.Marker
@@ -58,8 +62,10 @@
   function blipHtml(cat, extra = "") {
     return `<div class="blip ${extra}" style="--c:${cat.color}"><svg viewBox="0 0 256 256">${window.ICONS[cat.icon] || ""}</svg></div>`;
   }
+  const OGM_BASE = "https://gta6.fbritoferreira.com/";
+  const isBig = cat => cat.group === "Buildings" || cat.count > 150;
   function iconFor(cat, isFound) {
-    const mini = cat.group === "Buildings";
+    const mini = isBig(cat);
     const key = cat.id + (isFound ? ":f" : "");
     if (!iconCache[key]) {
       const s = mini ? 22 : 28;
@@ -67,7 +73,7 @@
     }
     return iconCache[key];
   }
-  const clusterIcon = c => L.divIcon({ className: "", html: `<div class="cluster">${c.getChildCount()}</div>`, iconSize: [36, 36] });
+  const clusterIcon = (c, cat) => L.divIcon({ className: "", html: `<div class="cluster" style="border-color:${cat.color}">${c.getChildCount()}</div>`, iconSize: [36, 36] });
 
   // ---------- load data ----------
   Promise.all([
@@ -92,8 +98,8 @@
 
   function buildLayers() {
     CATS.forEach(cat => {
-      layers[cat.id] = cat.group === "Buildings"
-        ? L.markerClusterGroup({ iconCreateFunction: clusterIcon, showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 6, chunkedLoading: true })
+      layers[cat.id] = isBig(cat)
+        ? L.markerClusterGroup({ iconCreateFunction: c => clusterIcon(c, cat), showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 6, chunkedLoading: true })
         : L.layerGroup();
     });
     MARKERS.forEach(addLeafletMarker);
@@ -150,10 +156,10 @@
     refreshCat(id);
     if (!noSave) saveEnabled();
   }
-  function saveEnabled() { store.set("enabled", enabled); }
+  function saveEnabled() { pstore.set("enabled", enabled); }
   $("#allOn").onclick = () => { CATS.forEach(c => setCat(c.id, true, true)); saveEnabled(); };
   $("#allOff").onclick = () => { CATS.forEach(c => setCat(c.id, false, true)); saveEnabled(); };
-  $("#hideFound").onchange = e => { hideFound = e.target.checked; store.set("hideFound", hideFound); refreshAll(); };
+  $("#hideFound").onchange = e => { hideFound = e.target.checked; pstore.set("hideFound", hideFound); refreshAll(); };
   $("#showLabels").onchange = e => { showLabels = e.target.checked; store.set("labels", showLabels); document.body.classList.toggle("labels-off", !showLabels); };
   function toggleLegend(open) {
     open = open == null ? !legend.classList.contains("open") : open;
@@ -165,6 +171,32 @@
   $("#btnCloseLegend").onclick = () => toggleLegend(false);
   if (!isPhone()) toggleLegend(store.get("legendOpen", true));
   legend.addEventListener("transitionend", () => store.set("legendOpen", legend.classList.contains("open")));
+
+  // ---------- players ----------
+  function buildPlayers() {
+    const profiles = store.get("profiles", [{ id: "default", name: "Player 1" }]);
+    const sel = $("#player");
+    sel.innerHTML = profiles.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")
+      + `<option value="__new">+ Add player…</option>` + (profiles.length > 1 ? `<option value="__del">Remove this player…</option>` : "");
+    sel.value = PROFILE;
+    sel.onchange = () => {
+      const v = sel.value;
+      if (v === "__new") {
+        const name = (prompt("Player name") || "").trim().slice(0, 24);
+        if (!name) { sel.value = PROFILE; return; }
+        const id = "p" + Date.now().toString(36);
+        profiles.push({ id, name }); store.set("profiles", profiles); switchTo(id);
+      } else if (v === "__del") {
+        const me = profiles.find(p => p.id === PROFILE);
+        if (!confirm(`Remove ${me.name} and everything they've marked on this device? This can't be undone.`)) { sel.value = PROFILE; return; }
+        ["found", "custom", "enabled", "hideFound"].forEach(k => { try { localStorage.removeItem("lm." + pkey(k)); } catch (e) {} });
+        const rest = profiles.filter(p => p.id !== PROFILE);
+        store.set("profiles", rest); switchTo(rest[0].id);
+      } else switchTo(v);
+    };
+  }
+  function switchTo(id) { store.set("profile", id); history.replaceState(null, "", location.pathname); location.reload(); }
+  buildPlayers();
 
   // ---------- place labels ----------
   map.createPane("labels").style.zIndex = 650;
@@ -210,7 +242,7 @@
     if (selectedId && leafletMarkers[selectedId]) { const el = leafletMarkers[selectedId].getElement(); if (el) el.classList.remove("sel"); }
     selectedId = id;
     if (!enabled[m.c]) setCat(m.c, true);
-    if (hideFound && found.has(id)) { hideFound = false; $("#hideFound").checked = false; store.set("hideFound", false); refreshAll(); }
+    if (hideFound && found.has(id)) { hideFound = false; $("#hideFound").checked = false; pstore.set("hideFound", false); refreshAll(); }
     const mk = leafletMarkers[id];
     const go = () => {
       const layer = layers[m.c];
@@ -243,6 +275,9 @@
     const tags = (m.g || []).map(t => `<span class="tag ${WARN.has(t) ? "warn" : ""}">${esc(t)}</span>`).join("")
       + (m.ch || []).map(c => `<span class="tag char">${esc(c)}</span>`).join("");
     const real = m.r ? `<div class="field"><div class="lbl">Real-life inspiration</div>${esc(m.r)}</div>` : "";
+    const desc = m.d ? `<div class="field desc">${esc(m.d)}</div>` : "";
+    const shot = m.s ? `<a class="shot" href="${esc(OGM_BASE + m.s)}" target="_blank" rel="noopener"><img src="${esc(OGM_BASE + m.s)}" alt="Screenshot of ${esc(m.t)}" loading="lazy" onerror="this.parentNode.remove()"></a>` : "";
+    const credit = m.o ? `<div class="src">Location from <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (CC BY 4.0)</div>` : "";
     const note = m.custom ? `<div class="field"><div class="lbl">Name</div><input type="text" id="customName" value="${esc(m.t)}" maxlength="60"></div>` : "";
     card.style.setProperty("--c", cat.color);
     card.innerHTML = `
@@ -253,15 +288,16 @@
         <button class="iconbtn small close" aria-label="Close">${ICON.close}</button>
       </div>
       <div class="card-body">
+        ${m.ty ? `<div class="area">${esc(m.ty)}</div>` : ""}
         ${tags ? `<div class="tags">${tags}</div>` : ""}
-        ${real}${note}
+        ${shot}${desc}${real}${note}
         <div class="actions">
           ${m.custom ? "" : `<button class="btn ${isFound ? "done" : ""}" data-act="found">${ICON.check}${isFound ? "Found" : "Mark found"}</button>`}
           <button class="btn" data-act="share">${ICON.share}Share</button>
           ${m.ll ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${m.ll[0]},${m.ll[1]}">${ICON.globe}Real place</a>` : ""}
           ${m.custom ? `<button class="btn" data-act="delete">${ICON.trash}Delete</button>` : ""}
         </div>
-        <div class="field" style="color:var(--muted);font-size:12px">X ${Math.round(m.x)} · Y ${Math.round(m.y)}</div>
+        <div class="field" style="color:var(--muted);font-size:12px">X ${Math.round(m.x)} · Y ${Math.round(m.y)}</div>${credit}
       </div>`;
     card.hidden = false;
     card.querySelector(".close").onclick = closeCard;
@@ -278,7 +314,7 @@
   }
   function toggleFound(id) {
     if (found.has(id)) found.delete(id); else found.add(id);
-    store.set("found", [...found]);
+    pstore.set("found", [...found]);
     const m = byId[id];
     leafletMarkers[id].setIcon(iconFor(catById[m.c], found.has(id)));
     const el = leafletMarkers[id].getElement(); if (el && id === selectedId) el.classList.add("sel");
@@ -295,7 +331,7 @@
   // ---------- custom markers ----------
   function saveCustom() {
     custom = MARKERS.filter(m => m.custom).map(({ id, t, x, y }) => ({ id, t, x, y }));
-    store.set("custom", custom);
+    pstore.set("custom", custom);
     catById.custom.count = custom.length;
     const cnt = $('[data-count="custom"]'); if (cnt) cnt.textContent = custom.length;
     const gh = $('.group-h[data-group="Mine"] span:last-child'); if (gh) gh.textContent = custom.length;
@@ -321,7 +357,7 @@
   let INDEX = [];
   function norm(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function buildSearchIndex() {
-    INDEX = MARKERS.map(m => ({ m, t: norm(m.t), a: norm(m.a), r: norm(m.r), c: norm(catById[m.c].name) }));
+    INDEX = MARKERS.map(m => ({ m, t: norm(m.t), a: norm(m.a), r: norm(m.r) + " " + norm(m.d), c: norm(catById[m.c].name) }));
   }
   const q = $("#q"), results = $("#results");
   let active = -1, current = [];
