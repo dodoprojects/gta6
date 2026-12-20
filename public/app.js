@@ -65,11 +65,10 @@
   let enabled = pstore.get("enabled", null);
   let hideFound = pstore.get("hideFound", false);
   let showLabels = store.get("labels", true);
-  const layers = {};       // cat id -> layer group
-  const leafletMarkers = {}; // marker id -> L.Marker
   let selectedId = null;
 
   // ---------- icons ----------
+  const SIZES = { s: 0.8, m: 1, l: 1.25, xl: 1.55 };
   const OGM_BASE = "https://gta6.fbritoferreira.com/";
   const isBig = cat => cat.group === "Buildings" || cat.count > 150;
   // Icons in the game's map style: a solid silhouette in the category colour with a dark outline.
@@ -91,20 +90,93 @@
     const k = cat.icon + cat.color;
     return urlCache[k] || (urlCache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg(cat, true)));
   }
-  const iconCache = {};
-  function iconFor(cat, isFound) {
-    const mini = isBig(cat);
-    const key = [cat.id, cat.color, isFound ? "f" : ""].join(":");
-    if (!iconCache[key]) {
-      const w = mini ? 28 : 34;
-      iconCache[key] = L.divIcon({
-        className: "", iconSize: [w, w], iconAnchor: [w / 2, w / 2],
-        html: `<img class="pin${isFound ? " found" : ""}" style="--c:${cat.color}" src="${iconUrl(cat)}" alt="" draggable="false">`
-      });
-    }
-    return iconCache[key];
+  // ---------- drawing ----------
+  // Every icon is drawn onto one canvas and only what's on screen is redrawn, so the map stays
+  // smooth with thousands of places. When zoomed out, overlapping icons are thinned out.
+  const imgCache = {};
+  function imgFor(cat) {
+    const u = iconUrl(cat);
+    let im = imgCache[u];
+    if (!im) { im = imgCache[u] = new Image(); im.onload = scheduleDraw; im.src = u; }
+    return im;
   }
-  const clusterIcon = (c, cat) => L.divIcon({ className: "", html: `<div class="cluster" style="border-color:${cat.color}">${c.getChildCount()}</div>`, iconSize: [36, 36] });
+  function catFor(m) { return m.col ? Object.assign({}, catById[m.c], { id: "custom-" + m.col, color: m.col }) : catById[m.c]; }
+  let visible = [];   // markers to draw, most important first
+  let hits = [];      // what was drawn last time: [x, y, radius, id] in layer pixels
+  function refreshVisible() {
+    const rank = c => (c.id === "custom" ? 0 : isBig(c) ? 2 : 1);
+    visible = MARKERS.filter(m => enabled[m.c] && !(hideFound && found.has(m.id)));
+    visible.sort((a, b) => rank(catById[a.c]) - rank(catById[b.c]));
+    visible.forEach(m => { if (m.px == null) { m.px = m.x / 32 + 512; m.py = -m.y / 32 + 512; } });
+    scheduleDraw();
+  }
+  function refreshCat() { refreshVisible(); }
+  function refreshAll() { refreshVisible(); }
+  function iconScale() {
+    const z = map.getZoom(), ms = SIZES[store.get("iconSize", "m")] || 1;
+    return (z < 2.5 ? 0.62 : z < 4 ? 0.8 : 1) * ms;
+  }
+  function drawIcons(r) {
+    const ctx = r._ctx, b = r._bounds, z = map.getZoom();
+    const scale = Math.pow(2, z), o = map.getPixelOrigin(), k = iconScale();
+    const cell = z < 5.5 ? 20 * k : 0, used = new Set();
+    const pad = 24;
+    hits = [];
+    let sel = null;
+    for (const m of visible) {
+      const x = m.px * scale - o.x, y = m.py * scale - o.y;
+      if (x < b.min.x - pad || x > b.max.x + pad || y < b.min.y - pad || y > b.max.y + pad) continue;
+      if (m.id === selectedId) { sel = [m, x, y]; continue; }
+      if (z < 4.5 && catById[m.c].group === "Buildings") continue;   // plain buildings only when zoomed in
+      if (cell) {
+        const key = Math.floor(x / cell) + "," + Math.floor(y / cell);
+        if (used.has(key)) continue;
+        used.add(key);
+      }
+      const cat = catFor(m), im = imgFor(cat);
+      if (!im.complete || !im.naturalWidth) continue;
+      const w = (isBig(cat) ? 28 : 34) * k;
+      ctx.globalAlpha = found.has(m.id) ? 0.4 : 1;
+      ctx.drawImage(im, x - w / 2, y - w / 2, w, w);
+      hits.push([x, y, w / 2, m.id]);
+    }
+    ctx.globalAlpha = 1;
+    if (sel) {
+      const [m, x, y] = sel, cat = catFor(m), im = imgFor(cat), w = 34 * 1.35 * (SIZES[store.get("iconSize", "m")] || 1);
+      ctx.save();
+      ctx.shadowColor = cat.color; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(x, y, w * 0.62, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+      ctx.restore();
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, x - w / 2, y - w / 2, w, w);
+      hits.push([x, y, w / 2, m.id]);
+    }
+  }
+  const IconLayer = L.Canvas.extend({
+    options: { padding: 0.3 },
+    _update() {
+      L.Canvas.prototype._update.call(this);
+      if (this._map && this._bounds && !this._map._animatingZoom) drawIcons(this);
+    }
+  });
+  const iconLayer = new IconLayer().addTo(map);
+  let drawQueued = false;
+  function scheduleDraw() {
+    if (drawQueued) return;
+    drawQueued = true;
+    requestAnimationFrame(() => { drawQueued = false; if (!map._animatingZoom) iconLayer._update(); });
+  }
+  function hitAt(pt) {
+    for (let i = hits.length - 1; i >= 0; i--) {
+      const [x, y, r, id] = hits[i];
+      const rr = Math.max(r, 14);
+      if ((pt.x - x) ** 2 + (pt.y - y) ** 2 <= rr * rr) return id;
+    }
+    return null;
+  }
+  map.on("mousemove", e => { map.getContainer().style.cursor = hitAt(e.layerPoint) ? "pointer" : ""; });
+
+  function buildLayers() { refreshVisible(); }
 
   // ---------- load data ----------
   Promise.all([
@@ -126,34 +198,6 @@
     updateStats();
     if (hashView && hashView.id && byId[hashView.id]) select(hashView.id, true);
   }).catch(err => toast("Couldn't load map data: " + err.message));
-
-  function buildLayers() {
-    CATS.forEach(cat => {
-      layers[cat.id] = isBig(cat)
-        ? L.markerClusterGroup({ iconCreateFunction: c => clusterIcon(c, cat), showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 6, chunkedLoading: true, animate: false })
-        : L.layerGroup();
-    });
-    MARKERS.forEach(addLeafletMarker);
-    CATS.forEach(cat => refreshCat(cat.id));
-  }
-  function catFor(m) { return m.col ? Object.assign({}, catById[m.c], { id: "custom-" + m.col, color: m.col }) : catById[m.c]; }
-  function addLeafletMarker(m) {
-    const cat = catFor(m);
-    const mk = L.marker([m.y, m.x], { icon: iconFor(cat, found.has(m.id)), title: m.t, keyboard: false, riseOnHover: true });
-    mk.on("click", () => select(m.id));
-    leafletMarkers[m.id] = mk;
-  }
-  function refreshCat(id) {
-    const layer = layers[id];
-    if (!layer) return;
-    layer.clearLayers();
-    if (enabled[id]) {
-      const list = MARKERS.filter(m => m.c === id && !(hideFound && found.has(m.id))).map(m => leafletMarkers[m.id]);
-      if (layer.addLayers) layer.addLayers(list); else list.forEach(mk => layer.addLayer(mk));
-      if (!map.hasLayer(layer)) map.addLayer(layer);
-    } else if (map.hasLayer(layer)) map.removeLayer(layer);
-  }
-  function refreshAll() { CATS.forEach(c => refreshCat(c.id)); }
 
   // ---------- legend ----------
   const legend = $("#legend");
@@ -231,11 +275,11 @@
   buildPlayers();
 
   // ---------- settings ----------
-  const SIZES = { s: 0.8, m: 1, l: 1.25, xl: 1.55 };
   function setIconSize(k) {
     if (!SIZES[k]) k = "m";
     document.documentElement.style.setProperty("--ms", SIZES[k]);
     store.set("iconSize", k);
+    if (typeof scheduleDraw === "function") scheduleDraw();
     document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", b.dataset.size === k));
   }
   $("#settings").onclick = e => {
@@ -321,26 +365,19 @@
   function select(id, fly) {
     const m = byId[id];
     if (!m) return;
-    if (selectedId && leafletMarkers[selectedId]) { const el = leafletMarkers[selectedId].getElement(); if (el) el.classList.remove("sel"); }
     selectedId = id;
     if (!enabled[m.c]) setCat(m.c, true);
     if (hideFound && found.has(id)) { hideFound = false; $("#hideFound").checked = false; pstore.set("hideFound", false); refreshAll(); }
-    const mk = leafletMarkers[id];
-    const go = () => {
-      const layer = layers[m.c];
-      const highlight = () => { const el = mk.getElement(); if (el) el.classList.add("sel"); };
-      if (layer.zoomToShowLayer) layer.zoomToShowLayer(mk, highlight); else highlight();
-    };
-    if (fly) map.flyTo([m.y, m.x], Math.max(map.getZoom(), 5), { duration: 0.5 }).once("moveend", go);
-    else go();
+    if (fly) map.flyTo([m.y, m.x], Math.max(map.getZoom(), 5), { duration: 0.5 });
+    scheduleDraw();
     renderCard(m);
     history.replaceState(null, "", "#id=" + encodeURIComponent(id));
     if (isPhone()) toggleLegend(false);
   }
   function closeCard() {
     card.hidden = true;
-    if (selectedId && leafletMarkers[selectedId]) { const el = leafletMarkers[selectedId].getElement(); if (el) el.classList.remove("sel"); }
     selectedId = null;
+    scheduleDraw();
     history.replaceState(null, "", location.pathname + location.search);
   }
   const ICON = {
@@ -395,15 +432,14 @@
       if (act === "delete") deleteCustom(m.id);
     };
     const nameInput = $("#customName", card);
-    if (nameInput) nameInput.onchange = () => { m.t = nameInput.value.trim() || "My marker"; saveCustom(); leafletMarkers[m.id].options.title = m.t; renderCard(m); buildSearchIndex(); };
+    if (nameInput) nameInput.onchange = () => { m.t = nameInput.value.trim() || "My marker"; saveCustom(); renderCard(m); buildSearchIndex(); };
     const noteInput = $("#customNote", card);
     if (noteInput) noteInput.onchange = () => { m.d = noteInput.value.trim(); saveCustom(); buildSearchIndex(); };
     const sws = $(".swatches", card);
     if (sws) sws.onclick = e => {
       const b = e.target.closest("[data-col]"); if (!b) return;
       m.col = b.dataset.col === catById.custom.color ? undefined : b.dataset.col;
-      saveCustom(); leafletMarkers[m.id].setIcon(iconFor(catFor(m), false));
-      const el = leafletMarkers[m.id].getElement(); if (el) el.classList.add("sel");
+      saveCustom(); scheduleDraw();
       renderCard(m);
     };
   }
@@ -411,8 +447,7 @@
     if (found.has(id)) found.delete(id); else found.add(id);
     pstore.set("found", [...found]);
     const m = byId[id];
-    leafletMarkers[id].setIcon(iconFor(catFor(m), found.has(id)));
-    const el = leafletMarkers[id].getElement(); if (el && id === selectedId) el.classList.add("sel");
+    scheduleDraw();
     renderCard(m);
     updateStats();
     if (hideFound && found.has(id)) { refreshCat(m.c); toast("Marked found — hidden from map"); }
@@ -434,7 +469,6 @@
   function addCustom(latlng) {
     const m = { id: "U" + Date.now().toString(36), t: "My marker", a: "", x: +latlng.lng.toFixed(1), y: +latlng.lat.toFixed(1), c: "custom", custom: true };
     MARKERS.push(m); byId[m.id] = m;
-    addLeafletMarker(m);
     saveCustom();
     if (!enabled.custom) setCat("custom", true); else refreshCat("custom");
     select(m.id);
@@ -442,8 +476,7 @@
   }
   function deleteCustom(id) {
     MARKERS = MARKERS.filter(m => m.id !== id); delete byId[id];
-    layers.custom.removeLayer(leafletMarkers[id]); delete leafletMarkers[id];
-    saveCustom(); closeCard(); buildSearchIndex();
+    saveCustom(); closeCard(); buildSearchIndex(); refreshVisible();
   }
   $("#btnAdd").onclick = () => addCustom(map.getCenter());
   map.on("contextmenu", e => addCustom(e.latlng));
@@ -519,7 +552,11 @@
     $("#stats").textContent = n ? `FOUND ${n} / ${total}` : "";
   }
   map.on("moveend", () => { const c = map.getCenter(); store.set("view", { x: c.lng, y: c.lat, z: map.getZoom() }); });
-  map.on("click", () => { if (!card.hidden) closeCard(); });
+  map.on("click", e => {
+    const id = hitAt(e.layerPoint);
+    if (id) select(id);
+    else if (!card.hidden) closeCard();
+  });
   $("#btnHome").onclick = () => map.flyToBounds(LEONIDA, { duration: 0.5 });
 
   function parseHash() {
