@@ -1,6 +1,7 @@
 """Build public/places/*.json from GTADB (CC BY 4.0) landmarks + labels and Open GTA 6 Map (CC BY 4.0) collectibles,
-and public/icons.js from Phosphor (MIT).
-Usage: build_data.py GTADB_DIR APP_DIR [PHOSPHOR_FILL_DIR] [--ogm OPEN_GTA6_MAP_DIR]"""
+and public/icons.js from Lucide (ISC).
+Usage: build_data.py GTADB_DIR APP_DIR [LUCIDE_ICONS_DIR] [--ogm OPEN_GTA6_MAP_DIR]
+LUCIDE_ICONS_DIR is node_modules/lucide-static/icons (npm i lucide-static); only needed to rebuild icons.js."""
 import json, re, sys, os, collections
 
 args = sys.argv[1:]
@@ -9,7 +10,31 @@ if "--ogm" in args:
     i = args.index("--ogm"); OGM = args[i + 1]; del args[i:i + 2]
 SRC = args[0]              # gtadb.org checkout
 APP = args[1]              # app dir
-PHOS = args[2] if len(args) > 2 else None  # phosphor fill dir (only needed to rebuild icons.js)
+ICON_DIR = args[2] if len(args) > 2 else None  # lucide-static icons dir (only needed to rebuild icons.js)
+
+# Lucide symbol for every category, drawn on the map pins.
+LUCIDE = {
+    "safehouse": "house", "characters": "user-round", "custom": "map-pin",
+    "o-package": "package", "o-meteorite": "orbit", "o-flamingo": "bird", "o-card": "spade", "o-magazine": "book-open",
+    "o-streetart": "palette", "o-mural": "paintbrush", "o-bookswap": "library", "o-playlist": "music", "o-waink": "camera",
+    "o-doubloon": "coins", "o-treasure": "gem", "o-underwater": "anchor", "o-bottle": "scroll-text", "o-watch": "watch",
+    "o-clothing": "backpack", "o-vehicle": "car", "o-scoop": "container", "o-loot": "package-open", "o-weapon": "swords",
+    "o-stunt": "trending-up", "o-bridge": "construction", "o-basejump": "wind", "o-knife": "sword",
+    "o-race": "flag-triangle-right", "o-drone": "drone", "o-hoop": "circle-dot", "o-range": "target", "o-bret": "goal",
+    "o-arcade": "gamepad-2", "o-meditation": "flower-2", "o-fishing": "fish", "o-hunting": "rabbit",
+    "o-event": "circle-alert", "o-safe": "vault", "o-towatm": "credit-card", "o-store": "shopping-cart",
+    "o-smash": "hammer", "o-gang": "skull", "o-kittylab": "flask-conical", "o-fence": "handshake",
+    "o-easteregg": "egg", "o-other": "circle-help",
+    "ammunation": "crosshair", "gunrange": "target", "bank": "landmark", "loans": "badge-dollar-sign",
+    "pawn": "badge-percent", "jewels": "gem", "gas": "fuel", "modshop": "wrench", "paynspray": "spray-can",
+    "carwash": "droplets", "garage": "warehouse", "racetrack": "flag", "clothing": "shirt", "hair": "scissors",
+    "tattoos": "pen-tool", "gym": "dumbbell", "electronics": "smartphone", "convenience": "shopping-basket",
+    "liquor": "wine", "pharmacy": "pill", "bar": "martini", "food": "utensils", "fastfood": "sandwich",
+    "streetfood": "ice-cream-cone", "nightlife": "disc-3", "airport": "plane", "train": "train-front",
+    "metro": "tram-front", "police": "shield", "hospital": "cross", "sports": "trophy", "landmark": "star",
+    "sculpture": "person-standing", "curiosity": "binoculars", "enterable": "door-open", "hotel": "bed",
+    "building": "building-2",
+}
 
 # Open GTA 6 Map kinds we import: id -> (name, group, icon, default on). Their "Places" kinds are skipped
 # (GTADB's shops and places already cover those, with real-life details); banks and payday loans likewise.
@@ -188,16 +213,17 @@ labels = [{"n": l["name"], "x": round(l["point"][0], 1), "y": round(l["point"][1
 os.makedirs(os.path.join(APP, "places"), exist_ok=True)
 json.dump(markers, open(os.path.join(APP, "places/markers.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 json.dump(labels, open(os.path.join(APP, "places/labels.json"), "w"), separators=(",", ":"), ensure_ascii=False)
-cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": c[4], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
+cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": LUCIDE[c[0]], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
         if counts.get(c[0], 0) or c[0] == "custom"]
 json.dump(cats, open(os.path.join(APP, "places/categories.json"), "w"), indent=1, ensure_ascii=False)
 
-# icon paths
-icons = {}
-if PHOS:
-  for c in CATS:
-    svg = open(os.path.join(PHOS, c[4] + "-fill.svg")).read()
-    icons[c[4]] = re.search(r"<svg[^>]*>(.*)</svg>", svg, re.S).group(1)
-  open(os.path.join(APP, "icons.js"), "w").write("// Phosphor Icons (MIT) — https://phosphoricons.com\nwindow.ICONS=" + json.dumps(icons) + ";\n")
+# icon paths: the inside of each Lucide SVG (stroke-drawn, 24x24)
+if ICON_DIR:
+    icons = {}
+    for name in sorted(set(LUCIDE.values())):
+        svg = open(os.path.join(ICON_DIR, name + ".svg")).read()
+        inner = re.search(r"<svg[^>]*>(.*)</svg>", svg, re.S).group(1)
+        icons[name] = re.sub(r"\s+", " ", re.sub(r"<!--.*?-->", "", inner)).strip()
+    open(os.path.join(APP, "icons.js"), "w").write("// Lucide icons (ISC) — https://lucide.dev\nwindow.ICONS=" + json.dumps(icons) + ";\n")
 print(len(markers), "markers;", len(labels), "labels")
 print(counts.most_common())

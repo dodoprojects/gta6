@@ -72,18 +72,17 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .cat .count{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .credits{font-size:11px;color:var(--muted);padding:10px 16px calc(12px);margin:0;border-top:1px solid var(--line)}
 
-/* --- blips --- */
-.blip{width:28px;height:28px;border-radius:50%;background:#0d0a10;display:grid;place-items:center;border:2px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.6)}
-.blip svg{width:16px;height:16px;fill:var(--c);stroke:none}
-.leaflet-marker-pane .blip{transform:scale(calc(var(--ms,1) * var(--zs,1)));transition:transform .15s}
-.leaflet-marker-pane .leaflet-marker-icon.sel .blip{transform:scale(calc(var(--ms,1) * 1.3))}
-.blip.found{opacity:.45;filter:grayscale(.7)}
-.blip.mini{width:22px;height:22px;border-width:1.5px}
-.blip.mini svg{width:12px;height:12px}
-.legend .blip{width:24px;height:24px;flex:none}
-.legend .blip svg{width:13px;height:13px}
-.leaflet-marker-icon.sel .blip{box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 14px var(--c)}
-.cluster{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(13,10,16,.88);border:2px solid #bdbdbd;color:#fff;font-weight:800;font-size:12px;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+/* --- pins --- */
+.pin{width:100%;height:100%;transform-origin:50% 100%;transform:scale(calc(var(--ms,1) * var(--zs,1)));transition:transform .15s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.pin svg{display:block;width:100%;height:100%;overflow:visible}
+.pin.minimal{transform-origin:50% 50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.pin.found{opacity:.4;filter:grayscale(.85)}
+.leaflet-marker-icon.sel .pin{transform:scale(calc(var(--ms,1) * 1.35));filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--c))}
+.tile{display:inline-block;width:24px;height:23px;flex:none;line-height:0}
+.tile svg{width:100%;height:100%}
+.tile.mini{width:20px;height:19px}
+.legend .cat .tile{width:26px;height:25px}
+.cluster{transform:scale(calc(var(--zs,1) * .9 + .1));transition:transform .15s;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#16111b;border:3px solid #bdbdbd;outline:2px solid #111;color:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 
 
 /* place labels */
@@ -149,14 +148,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 
 /* Installed on the Home Screen: keep controls clear of iOS's status bar blur */
 @media (display-mode:standalone){:root{--top-gap:22px}}
-
-/* Game-style blips: bold coloured symbol with a dark outline, no badge */
-.icons-game .leaflet-marker-pane .blip{background:transparent;border:0;box-shadow:none}
-.icons-game .leaflet-marker-pane .blip svg{width:24px;height:24px;filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000) drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgba(0,0,0,.7))}
-.icons-game .leaflet-marker-pane .blip.mini svg{width:18px;height:18px}
-.icons-game .leaflet-marker-pane .leaflet-marker-icon.sel .blip{box-shadow:none}
-.icons-game .leaflet-marker-pane .leaflet-marker-icon.sel .blip svg{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px var(--c))}
-.icons-game .leaflet-marker-pane .blip.found{opacity:.4}
 
 /* settings */
 .settings{border-top:1px solid var(--line);padding:0 16px}

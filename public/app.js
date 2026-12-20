@@ -70,18 +70,44 @@
   let selectedId = null;
 
   // ---------- icons ----------
-  const iconCache = {};
-  function blipHtml(cat, extra = "") {
-    return `<div class="blip ${extra}" style="--c:${cat.color}"><svg viewBox="0 0 256 256">${window.ICONS[cat.icon] || ""}</svg></div>`;
-  }
   const OGM_BASE = "https://gta6.fbritoferreira.com/";
   const isBig = cat => cat.group === "Buildings" || cat.count > 150;
+  // Pins: a rounded tile in the category colour, thick dark outline, a tail pointing at the spot
+  // and a bold outlined Lucide symbol. The "minimal" style draws just the outlined symbol.
+  const INK = "#111111";
+  const PIN_BODY = "M14 3H42A11 11 0 0 1 53 14V40A11 11 0 0 1 42 51H35L28 61L21 51H14A11 11 0 0 1 3 40V14A11 11 0 0 1 14 3Z";
+  const TILE_BODY = "M14 3H42A11 11 0 0 1 53 14V40A11 11 0 0 1 42 51H14A11 11 0 0 1 3 40V14A11 11 0 0 1 14 3Z";
+  function isLight(hex) {
+    const n = parseInt((hex || "#000000").slice(1, 7).padEnd(6, "0"), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 165;
+  }
+  function glyph(cat, x, y, sc, colour) {
+    const inner = window.ICONS[cat.icon] || "";
+    const g = (stroke, w) => `<g transform="translate(${x} ${y}) scale(${sc})" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;
+    return colour === INK ? g(INK, 2.9) : g(INK, 5.2) + g(colour, 2.4);
+  }
+  // kind: "pin" (map marker with tail), "tile" (legend and lists), "minimal" (symbol only)
+  function pinSvg(cat, kind) {
+    if (kind === "minimal") return `<svg viewBox="0 0 32 32">${glyph(cat, 4, 4, 1, cat.color)}</svg>`;
+    const gc = isLight(cat.color) ? INK : "#ffffff";
+    return `<svg viewBox="0 0 56 ${kind === "tile" ? 54 : 64}"><path d="${kind === "tile" ? TILE_BODY : PIN_BODY}" fill="${cat.color}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${glyph(cat, 13, 12, 1.25, gc)}</svg>`;
+  }
+  function blipHtml(cat, extra = "") {
+    return `<span class="tile ${extra}" style="--c:${cat.color}">${pinSvg(cat, "tile")}</span>`;
+  }
+  const iconCache = {};
+  let iconStyle = "pins";
   function iconFor(cat, isFound) {
-    const mini = isBig(cat);
-    const key = cat.id + (isFound ? ":f" : "");
+    const mini = isBig(cat), minimal = iconStyle === "minimal";
+    const key = [cat.id, cat.color, isFound ? "f" : "", iconStyle].join(":");
     if (!iconCache[key]) {
-      const s = mini ? 22 : 28;
-      iconCache[key] = L.divIcon({ className: "", html: blipHtml(cat, (mini ? "mini " : "") + (isFound ? "found" : "")), iconSize: [s, s], iconAnchor: [s / 2, s / 2] });
+      const w = minimal ? (mini ? 22 : 28) : (mini ? 24 : 30);
+      const h = minimal ? w : Math.round(w * 64 / 56);
+      iconCache[key] = L.divIcon({
+        className: "", iconSize: [w, h], iconAnchor: minimal ? [w / 2, h / 2] : [w / 2, h - 1],
+        html: `<div class="pin${minimal ? " minimal" : ""}${isFound ? " found" : ""}" style="--c:${cat.color}">${pinSvg(cat, minimal ? "minimal" : "pin")}</div>`
+      });
     }
     return iconCache[key];
   }
@@ -220,10 +246,13 @@
     document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", b.dataset.size === k));
   }
   function setIconStyle(k) {
-    k = k === "badge" ? "badge" : "game";
-    document.body.classList.toggle("icons-game", k === "game");
-    store.set("iconStyle", k);
+    k = k === "minimal" ? "minimal" : "pins";
+    const changed = k !== iconStyle;
+    iconStyle = k;
+    document.body.classList.toggle("icons-minimal", k === "minimal");
+    store.set("iconStyle2", k);
     document.querySelectorAll("[data-istyle]").forEach(b => b.classList.toggle("on", b.dataset.istyle === k));
+    if (changed) MARKERS.forEach(m => { const mk = leafletMarkers[m.id]; if (mk) mk.setIcon(iconFor(catFor(m), found.has(m.id))); });
   }
   $("#settings").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -236,7 +265,7 @@
   $("#styleBtns").innerHTML = Object.entries(STYLES).map(([k, st]) => `<button data-style="${k}">${esc(st.name)}</button>`).join("");
   setStyle(store.get("style", "game"));
   setIconSize(store.get("iconSize", "m"));
-  setIconStyle(store.get("iconStyle", "game"));
+  setIconStyle(store.get("iconStyle2", "pins"));
 
   // Backup: the current player's found items, pins and filters as a file.
   function exportBackup() {
