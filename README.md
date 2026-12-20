@@ -9,7 +9,7 @@ with auto-deploy from `main` (see `server/autodeploy.sh`).
 - `gta6.service` the systemd unit (user `gta6app`, port 3010)
 - `server/` auto-deploy + one-time setup (same as gym/life/nyk, plus `gta6`)
 - `scripts/fetch-tiles.sh` downloads the map tiles (run by setup the first time)
-- `scripts/update-data.sh` rebuilds `public/data` from the latest GTADB locations
+- `scripts/update-data.sh` rebuilds `public/places` from the latest GTADB locations
 
 ## Server setup (one-off)
 

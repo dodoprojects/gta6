@@ -71,9 +71,9 @@
 
   // ---------- load data ----------
   Promise.all([
-    fetch("data/categories.json").then(r => r.json()),
-    fetch("data/markers.json").then(r => r.json()),
-    fetch("data/labels.json").then(r => r.json())
+    fetch("places/categories.json").then(r => r.json()),
+    fetch("places/markers.json").then(r => r.json()),
+    fetch("places/labels.json").then(r => r.json())
   ]).then(([cats, markers, labels]) => {
     CATS = cats; CATS.forEach(c => (catById[c.id] = c));
     MARKERS = markers;

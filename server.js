@@ -48,7 +48,7 @@ const server = http.createServer((req, res) => {
 
   if (p.startsWith("/tiles/")) return serveFile(req, res, TILES, p.slice(7), "public, max-age=2592000");
   if (p === "/") p = "/index.html";
-  const cache = NO_CACHE.has(p) || p.startsWith("/data/") ? "no-cache" : "public, max-age=604800";
+  const cache = NO_CACHE.has(p) || p.startsWith("/places/") ? "no-cache" : "public, max-age=604800";
   serveFile(req, res, PUBLIC, p.slice(1), cache);
 });
 

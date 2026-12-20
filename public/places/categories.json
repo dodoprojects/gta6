@@ -1,0 +1,362 @@
+[
+ {
+  "id": "safehouse",
+  "name": "Safehouses",
+  "group": "Story",
+  "color": "#3ddc84",
+  "icon": "house-line",
+  "on": true,
+  "count": 4
+ },
+ {
+  "id": "characters",
+  "name": "Character spots",
+  "group": "Story",
+  "color": "#ff4fa3",
+  "icon": "user",
+  "on": true,
+  "count": 12
+ },
+ {
+  "id": "ammunation",
+  "name": "Ammu-Nation",
+  "group": "Weapons",
+  "color": "#ff3b3b",
+  "icon": "crosshair",
+  "on": true,
+  "count": 13
+ },
+ {
+  "id": "gunrange",
+  "name": "Shooting ranges",
+  "group": "Weapons",
+  "color": "#ff3b3b",
+  "icon": "target",
+  "on": true,
+  "count": 1
+ },
+ {
+  "id": "bank",
+  "name": "Banks",
+  "group": "Money",
+  "color": "#36c26b",
+  "icon": "bank",
+  "on": true,
+  "count": 22
+ },
+ {
+  "id": "loans",
+  "name": "Payday loans",
+  "group": "Money",
+  "color": "#36c26b",
+  "icon": "money",
+  "on": true,
+  "count": 7
+ },
+ {
+  "id": "pawn",
+  "name": "Pawn shops",
+  "group": "Money",
+  "color": "#36c26b",
+  "icon": "coins",
+  "on": true,
+  "count": 14
+ },
+ {
+  "id": "jewels",
+  "name": "Jewellery stores",
+  "group": "Money",
+  "color": "#36c26b",
+  "icon": "diamond",
+  "on": true,
+  "count": 19
+ },
+ {
+  "id": "gas",
+  "name": "Gas stations",
+  "group": "Vehicles",
+  "color": "#ffb000",
+  "icon": "gas-pump",
+  "on": true,
+  "count": 31
+ },
+ {
+  "id": "modshop",
+  "name": "Mod shops",
+  "group": "Vehicles",
+  "color": "#ffb000",
+  "icon": "wrench",
+  "on": true,
+  "count": 14
+ },
+ {
+  "id": "paynspray",
+  "name": "Pay 'n' Spray",
+  "group": "Vehicles",
+  "color": "#ffb000",
+  "icon": "spray-bottle",
+  "on": true,
+  "count": 11
+ },
+ {
+  "id": "carwash",
+  "name": "Car washes",
+  "group": "Vehicles",
+  "color": "#ffb000",
+  "icon": "drop",
+  "on": true,
+  "count": 6
+ },
+ {
+  "id": "garage",
+  "name": "Garages",
+  "group": "Vehicles",
+  "color": "#ffb000",
+  "icon": "garage",
+  "on": true,
+  "count": 15
+ },
+ {
+  "id": "racetrack",
+  "name": "Race tracks",
+  "group": "Vehicles",
+  "color": "#ffb000",
+  "icon": "flag-checkered",
+  "on": true,
+  "count": 4
+ },
+ {
+  "id": "clothing",
+  "name": "Clothing",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "t-shirt",
+  "on": true,
+  "count": 51
+ },
+ {
+  "id": "hair",
+  "name": "Hair & beauty",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "scissors",
+  "on": true,
+  "count": 23
+ },
+ {
+  "id": "tattoos",
+  "name": "Tattoos",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "pen-nib",
+  "on": true,
+  "count": 9
+ },
+ {
+  "id": "gym",
+  "name": "Gyms",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "barbell",
+  "on": true,
+  "count": 9
+ },
+ {
+  "id": "electronics",
+  "name": "Electronics",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "device-mobile",
+  "on": true,
+  "count": 21
+ },
+ {
+  "id": "convenience",
+  "name": "Convenience stores",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "storefront",
+  "on": true,
+  "count": 41
+ },
+ {
+  "id": "liquor",
+  "name": "Liquor stores",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "wine",
+  "on": true,
+  "count": 18
+ },
+ {
+  "id": "pharmacy",
+  "name": "Pharmacy",
+  "group": "Shops",
+  "color": "#29c7ff",
+  "icon": "pill",
+  "on": true,
+  "count": 1
+ },
+ {
+  "id": "bar",
+  "name": "Bars",
+  "group": "Food & drink",
+  "color": "#ff8a3d",
+  "icon": "beer-stein",
+  "on": true,
+  "count": 56
+ },
+ {
+  "id": "food",
+  "name": "Restaurants & cafes",
+  "group": "Food & drink",
+  "color": "#ff8a3d",
+  "icon": "fork-knife",
+  "on": true,
+  "count": 54
+ },
+ {
+  "id": "fastfood",
+  "name": "Fast food",
+  "group": "Food & drink",
+  "color": "#ff8a3d",
+  "icon": "hamburger",
+  "on": true,
+  "count": 30
+ },
+ {
+  "id": "streetfood",
+  "name": "Street food & ice cream",
+  "group": "Food & drink",
+  "color": "#ff8a3d",
+  "icon": "ice-cream",
+  "on": true,
+  "count": 25
+ },
+ {
+  "id": "nightlife",
+  "name": "Clubs",
+  "group": "Food & drink",
+  "color": "#b46bff",
+  "icon": "music-notes",
+  "on": true,
+  "count": 4
+ },
+ {
+  "id": "airport",
+  "name": "Airports & airfields",
+  "group": "Travel",
+  "color": "#8fa8ff",
+  "icon": "airplane",
+  "on": true,
+  "count": 12
+ },
+ {
+  "id": "train",
+  "name": "Train stations",
+  "group": "Travel",
+  "color": "#8fa8ff",
+  "icon": "train",
+  "on": true,
+  "count": 9
+ },
+ {
+  "id": "metro",
+  "name": "Metro & Metromover",
+  "group": "Travel",
+  "color": "#8fa8ff",
+  "icon": "subway",
+  "on": true,
+  "count": 12
+ },
+ {
+  "id": "police",
+  "name": "Police & jail",
+  "group": "Services",
+  "color": "#4d7cff",
+  "icon": "police-car",
+  "on": true,
+  "count": 11
+ },
+ {
+  "id": "hospital",
+  "name": "Hospitals",
+  "group": "Services",
+  "color": "#ff5c7a",
+  "icon": "first-aid",
+  "on": true,
+  "count": 1
+ },
+ {
+  "id": "sports",
+  "name": "Golf, tennis & more",
+  "group": "Activities",
+  "color": "#7ee0c3",
+  "icon": "tennis-ball",
+  "on": true,
+  "count": 8
+ },
+ {
+  "id": "landmark",
+  "name": "WAiNK landmarks",
+  "group": "Exploration",
+  "color": "#ffe14d",
+  "icon": "star",
+  "on": true,
+  "count": 18
+ },
+ {
+  "id": "sculpture",
+  "name": "WAiNK sculptures",
+  "group": "Exploration",
+  "color": "#ffe14d",
+  "icon": "person-simple-tai-chi",
+  "on": true,
+  "count": 13
+ },
+ {
+  "id": "curiosity",
+  "name": "WAiNK curiosities",
+  "group": "Exploration",
+  "color": "#ffe14d",
+  "icon": "binoculars",
+  "on": true,
+  "count": 14
+ },
+ {
+  "id": "enterable",
+  "name": "Enterable buildings",
+  "group": "Buildings",
+  "color": "#d9d9d9",
+  "icon": "door-open",
+  "on": false,
+  "count": 250
+ },
+ {
+  "id": "hotel",
+  "name": "Hotels",
+  "group": "Buildings",
+  "color": "#d9d9d9",
+  "icon": "bed",
+  "on": false,
+  "count": 72
+ },
+ {
+  "id": "building",
+  "name": "Other mapped buildings",
+  "group": "Buildings",
+  "color": "#9a9a9a",
+  "icon": "buildings",
+  "on": false,
+  "count": 6163
+ },
+ {
+  "id": "custom",
+  "name": "My markers",
+  "group": "Mine",
+  "color": "#ff2e88",
+  "icon": "map-pin",
+  "on": true,
+  "count": 0
+ }
+]

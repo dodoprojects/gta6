@@ -1,5 +1,5 @@
 // Leonida Map service worker: app shell precache, data stale-while-revalidate, tiles cache-first.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `lm-shell-${VERSION}`, DATA = `lm-data-${VERSION}`, TILES = "lm-tiles-v1";
 const TILE_LIMIT = 4000;
 const SHELL_FILES = [
@@ -7,7 +7,7 @@ const SHELL_FILES = [
   "vendor/leaflet.js", "vendor/leaflet.css", "vendor/leaflet.markercluster.js", "vendor/MarkerCluster.css",
   "fonts/anton-latin-400-normal.woff2", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-800-normal.woff2",
   "img/icon-192.png", "img/icon-512.png",
-  "data/categories.json", "data/markers.json", "data/labels.json"
+  "places/categories.json", "places/markers.json", "places/labels.json"
 ];
 
 self.addEventListener("install", e => {
@@ -45,7 +45,7 @@ self.addEventListener("fetch", e => {
   }
   if (url.origin !== location.origin) return;
 
-  if (url.pathname.includes("/data/")) {
+  if (url.pathname.includes("/places/")) {
     e.respondWith(caches.open(DATA).then(async c => {
       const hit = (await c.match(req)) || (await caches.match(req));
       const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);

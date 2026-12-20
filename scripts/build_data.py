@@ -99,11 +99,11 @@ for lid, v in d.items():
 labels = json.load(open(os.path.join(SRC, "leonida/data/place-labels.json")))["labels"]
 labels = [{"n": l["name"], "x": round(l["point"][0], 1), "y": round(l["point"][1], 1), "k": l["kind"], "z": l.get("minZoom", 0)} for l in labels]
 
-os.makedirs(os.path.join(APP, "data"), exist_ok=True)
-json.dump(markers, open(os.path.join(APP, "data/markers.json"), "w"), separators=(",", ":"), ensure_ascii=False)
-json.dump(labels, open(os.path.join(APP, "data/labels.json"), "w"), separators=(",", ":"), ensure_ascii=False)
+os.makedirs(os.path.join(APP, "places"), exist_ok=True)
+json.dump(markers, open(os.path.join(APP, "places/markers.json"), "w"), separators=(",", ":"), ensure_ascii=False)
+json.dump(labels, open(os.path.join(APP, "places/labels.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": c[4], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS]
-json.dump(cats, open(os.path.join(APP, "data/categories.json"), "w"), indent=1, ensure_ascii=False)
+json.dump(cats, open(os.path.join(APP, "places/categories.json"), "w"), indent=1, ensure_ascii=False)
 
 # icon paths
 icons = {}
