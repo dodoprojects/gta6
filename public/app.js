@@ -22,7 +22,7 @@
   const TILE_BOUNDS = L.latLngBounds([-10112, -12032], [12032, 5120]);
 
   const map = L.map("map", {
-    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0.25, zoomDelta: 1, wheelPxPerZoomLevel: 50, wheelDebounceTime: 20,
+    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0, zoomDelta: 1, wheelPxPerZoomLevel: 60, wheelDebounceTime: 10,
     maxBounds: TILE_BOUNDS.pad(0.05), maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false,
     preferCanvas: false, tapHold: true
   });
@@ -108,18 +108,32 @@
     visible = MARKERS.filter(m => enabled[m.c] && !(hideFound && found.has(m.id)));
     visible.sort((a, b) => rank(catById[a.c]) - rank(catById[b.c]));
     visible.forEach(m => { if (m.px == null) { m.px = m.x / 32 + 512; m.py = -m.y / 32 + 512; } });
+    // Decide once, per zoom level, which icons fit without piling up. An icon that fits at one level
+    // stays at every closer level, so zooming only ever adds icons and nothing shuffles around.
+    const placed = [];
+    visible.forEach(m => { m.minZ = 99; });
+    for (let z = 0; z <= 6; z++) {
+      const scale = Math.pow(2, z), cell = 28 * scaleAt(z), used = new Set();
+      const key = m => Math.floor(m.px * scale / cell) + "," + Math.floor(m.py * scale / cell);
+      placed.forEach(m => used.add(key(m)));
+      for (const m of visible) {
+        if (m.minZ <= z) continue;
+        if (z < 4.5 && catById[m.c].group === "Buildings") continue;
+        const k = key(m);
+        if (z < 6 && used.has(k)) continue;
+        used.add(k); m.minZ = z; placed.push(m);
+      }
+    }
+    visible.forEach(m => { if (m.minZ === 99) m.minZ = 6; });
     scheduleDraw();
   }
   function refreshCat() { refreshVisible(); }
   function refreshAll() { refreshVisible(); }
-  function iconScale() {
-    const z = map.getZoom(), ms = SIZES[store.get("iconSize", "m")] || 1;
-    return (z < 2.5 ? 0.62 : z < 4 ? 0.8 : 1) * ms;
-  }
+  function scaleAt(z) { return Math.min(1, Math.max(0.6, 0.6 + (z - 1.5) * 0.15)) * (SIZES[store.get("iconSize", "m")] || 1); }
+  function iconScale() { return scaleAt(map.getZoom()); }
   function drawIcons(r) {
     const ctx = r._ctx, b = r._bounds, z = map.getZoom();
     const scale = Math.pow(2, z), o = map.getPixelOrigin(), k = iconScale();
-    const cell = z < 5.5 ? 20 * k : 0, used = new Set();
     const pad = 24;
     hits = [];
     let sel = null;
@@ -127,12 +141,7 @@
       const x = m.px * scale - o.x, y = m.py * scale - o.y;
       if (x < b.min.x - pad || x > b.max.x + pad || y < b.min.y - pad || y > b.max.y + pad) continue;
       if (m.id === selectedId) { sel = [m, x, y]; continue; }
-      if (z < 4.5 && catById[m.c].group === "Buildings") continue;   // plain buildings only when zoomed in
-      if (cell) {
-        const key = Math.floor(x / cell) + "," + Math.floor(y / cell);
-        if (used.has(key)) continue;
-        used.add(key);
-      }
+      if (z < m.minZ - 0.0001) continue;
       const cat = catFor(m), im = imgFor(cat);
       if (!im.complete || !im.naturalWidth) continue;
       const w = (isBig(cat) ? 28 : 34) * k;
@@ -154,12 +163,26 @@
   }
   const IconLayer = L.Canvas.extend({
     options: { padding: 0.3 },
+    // Like L.Canvas._update, but keeps the same canvas (only resizing when the view size changes).
     _update() {
-      L.Canvas.prototype._update.call(this);
-      if (this._map && this._bounds && !this._map._animatingZoom) drawIcons(this);
+      const map = this._map;
+      if (!map || (map._animatingZoom && this._bounds)) return;
+      L.Renderer.prototype._update.call(this);
+      const b = this._bounds, c = this._container, size = b.getSize(), r = L.Browser.retina ? 2 : 1;
+      L.DomUtil.setPosition(c, b.min);
+      if (c.width !== r * size.x || c.height !== r * size.y) {
+        c.width = r * size.x; c.height = r * size.y;
+        c.style.width = size.x + "px"; c.style.height = size.y + "px";
+      }
+      const ctx = this._ctx;
+      ctx.setTransform(r, 0, 0, r, 0, 0);
+      ctx.clearRect(0, 0, size.x, size.y);
+      ctx.translate(-b.min.x, -b.min.y);
+      drawIcons(this);
     }
   });
   const iconLayer = new IconLayer().addTo(map);
+  map.on("move zoom", scheduleDraw);
   let drawQueued = false;
   function scheduleDraw() {
     if (drawQueued) return;
@@ -279,7 +302,7 @@
     if (!SIZES[k]) k = "m";
     document.documentElement.style.setProperty("--ms", SIZES[k]);
     store.set("iconSize", k);
-    if (typeof scheduleDraw === "function") scheduleDraw();
+    if (typeof refreshVisible === "function" && MARKERS.length) refreshVisible();
     document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("on", b.dataset.size === k));
   }
   $("#settings").onclick = e => {
@@ -351,6 +374,7 @@
       else if (!v && labelLayer.hasLayer(mk)) labelLayer.removeLayer(mk);
     });
   }
+  map.on("zoom", () => { if (!map._animatingZoom) updateLabels(); });
   function zoomClass() {
     const z = map.getZoom(), el = map.getContainer();
     el.classList.toggle("z-far", z < 2.5);
