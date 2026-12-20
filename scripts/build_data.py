@@ -36,8 +36,6 @@ ICONS = {
     "landmark": "pisa-tower", "sculpture": "colombian-statue", "curiosity": "binoculars", "enterable": "door",
     "hotel": "bed", "building": "white-tower",
 }
-# Groups drawn as places (dark symbol on a pale tile, like the game's shop icons); the rest are bare silhouettes.
-PLACE_GROUPS = {"Weapons", "Money", "Vehicles", "Shops", "Food & drink", "Travel", "Services", "Buildings"}
 
 # Open GTA 6 Map kinds we import: id -> (name, group, icon, default on). Their "Places" kinds are skipped
 # (GTADB's shops and places already cover those, with real-life details); banks and payday loans likewise.
@@ -217,7 +215,7 @@ labels = [{"n": l["name"], "x": round(l["point"][0], 1), "y": round(l["point"][1
 os.makedirs(os.path.join(APP, "places"), exist_ok=True)
 json.dump(markers, open(os.path.join(APP, "places/markers.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 json.dump(labels, open(os.path.join(APP, "places/labels.json"), "w"), separators=(",", ":"), ensure_ascii=False)
-cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": ICONS[c[0]], "place": c[2] in PLACE_GROUPS, "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
+cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": ICONS[c[0]], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
         if counts.get(c[0], 0) or c[0] == "custom"]
 json.dump(cats, open(os.path.join(APP, "places/categories.json"), "w"), indent=1, ensure_ascii=False)
 

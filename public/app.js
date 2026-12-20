@@ -22,7 +22,7 @@
   const TILE_BOUNDS = L.latLngBounds([-10112, -12032], [12032, 5120]);
 
   const map = L.map("map", {
-    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+    crs: CRS, minZoom: 0, maxZoom: CFG.maxZoom || 8, zoomSnap: 0.25, zoomDelta: 1, wheelPxPerZoomLevel: 50, wheelDebounceTime: 20,
     maxBounds: TILE_BOUNDS.pad(0.05), maxBoundsViscosity: 0.8, attributionControl: false, zoomControl: false,
     preferCanvas: false, tapHold: true
   });
@@ -35,7 +35,7 @@
     const st = STYLES[key];
     const layer = L.tileLayer(st.url, {
       minZoom: 0, maxZoom: CFG.maxZoom || 8, maxNativeZoom: st.maxNativeZoom || 6, noWrap: true,
-      bounds: TILE_BOUNDS, keepBuffer: 3, updateWhenIdle: false
+      bounds: TILE_BOUNDS, keepBuffer: 4, updateWhenIdle: false, updateWhenZooming: false
     });
     if (st.fallback) layer.on("tileerror", e => {
       const img = e.tile;
@@ -72,35 +72,32 @@
   // ---------- icons ----------
   const OGM_BASE = "https://gta6.fbritoferreira.com/";
   const isBig = cat => cat.group === "Buildings" || cat.count > 150;
-  // Icons in the game's map style. Things to find: a solid silhouette in the category colour with a
-  // dark outline, straight on the map. Places: a dark silhouette on a pale rounded tile.
+  // Icons in the game's map style: a solid silhouette in the category colour with a dark outline.
   const INK = "#141218";
-  function mix(hex, w, t) { // blend hex towards white (w = "#fff") by t
-    const n = parseInt((hex || "#888888").slice(1, 7), 16), m = parseInt(w.slice(1), 16);
-    const c = i => Math.round(((n >> i) & 255) * (1 - t) + ((m >> i) & 255) * t);
-    return "#" + ((1 << 24) + (c(16) << 16) + (c(8) << 8) + c(0)).toString(16).slice(1);
-  }
-  function iconSvg(cat) {
+  function iconSvg(cat, shadow) {
     const body = window.ICONS[cat.icon] || "";
-    if (cat.place) {
-      return `<svg viewBox="0 0 512 512"><rect x="22" y="22" width="468" height="468" rx="120" fill="${mix(cat.color, "#ffffff", 0.72)}" stroke="${INK}" stroke-width="34"/>`
-        + `<g transform="translate(104 104) scale(.594)" fill="${INK}">${body}</g></svg>`;
-    }
-    return `<svg viewBox="-48 -48 608 608"><g fill="${INK}" stroke="${INK}" stroke-width="64" stroke-linejoin="round">${body}</g>`
+    const sh = shadow ? `<g transform="translate(0 22)" fill="#000" fill-opacity=".35" stroke="#000" stroke-opacity=".35" stroke-width="64" stroke-linejoin="round">${body}</g>` : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -48 608 630">${sh}<g fill="${INK}" stroke="${INK}" stroke-width="64" stroke-linejoin="round">${body}</g>`
       + `<g fill="${cat.color}">${body}</g></svg>`;
   }
   function blipHtml(cat, extra = "") {
     return `<span class="tile ${extra}" style="--c:${cat.color}">${iconSvg(cat)}</span>`;
+  }
+  // Each icon is drawn once into an image and reused, so zooming doesn't redraw thousands of shapes.
+  const urlCache = {};
+  function iconUrl(cat) {
+    const k = cat.icon + cat.color;
+    return urlCache[k] || (urlCache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg(cat, true)));
   }
   const iconCache = {};
   function iconFor(cat, isFound) {
     const mini = isBig(cat);
     const key = [cat.id, cat.color, isFound ? "f" : ""].join(":");
     if (!iconCache[key]) {
-      const w = cat.place ? (mini ? 22 : 27) : (mini ? 28 : 34);
+      const w = mini ? 28 : 34;
       iconCache[key] = L.divIcon({
         className: "", iconSize: [w, w], iconAnchor: [w / 2, w / 2],
-        html: `<div class="pin${cat.place ? " place" : ""}${isFound ? " found" : ""}" style="--c:${cat.color}">${iconSvg(cat)}</div>`
+        html: `<img class="pin${isFound ? " found" : ""}" style="--c:${cat.color}" src="${iconUrl(cat)}" alt="" draggable="false">`
       });
     }
     return iconCache[key];
@@ -131,7 +128,7 @@
   function buildLayers() {
     CATS.forEach(cat => {
       layers[cat.id] = isBig(cat)
-        ? L.markerClusterGroup({ iconCreateFunction: c => clusterIcon(c, cat), showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 6, chunkedLoading: true })
+        ? L.markerClusterGroup({ iconCreateFunction: c => clusterIcon(c, cat), showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 6, chunkedLoading: true, animate: false })
         : L.layerGroup();
     });
     MARKERS.forEach(addLeafletMarker);
@@ -332,7 +329,7 @@
       const highlight = () => { const el = mk.getElement(); if (el) el.classList.add("sel"); };
       if (layer.zoomToShowLayer) layer.zoomToShowLayer(mk, highlight); else highlight();
     };
-    if (fly) map.flyTo([m.y, m.x], Math.max(map.getZoom(), 5), { duration: 0.8 }).once("moveend", go);
+    if (fly) map.flyTo([m.y, m.x], Math.max(map.getZoom(), 5), { duration: 0.5 }).once("moveend", go);
     else go();
     renderCard(m);
     history.replaceState(null, "", "#id=" + encodeURIComponent(id));
@@ -521,7 +518,7 @@
   }
   map.on("moveend", () => { const c = map.getCenter(); store.set("view", { x: c.lng, y: c.lat, z: map.getZoom() }); });
   map.on("click", () => { if (!card.hidden) closeCard(); });
-  $("#btnHome").onclick = () => map.flyToBounds(LEONIDA, { duration: 0.8 });
+  $("#btnHome").onclick = () => map.flyToBounds(LEONIDA, { duration: 0.5 });
 
   function parseHash() {
     const h = location.hash.slice(1);

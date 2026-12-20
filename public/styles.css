@@ -4,7 +4,7 @@
 @font-face{font-family:Inter;font-weight:800;src:url(fonts/inter-latin-800-normal.woff2) format("woff2");font-display:swap}
 
 :root{
-  --bg:#0b0710; --panel:rgba(10,6,14,.88); --line:rgba(255,255,255,.12);
+  --bg:#0b0710; --panel:rgba(12,8,16,.95); --line:rgba(255,255,255,.12);
   --text:#f4eef7; --muted:#a99db3;
   --pink:#ff2e88; --orange:#ff9a3c; --teal:#27e1c1;
   --sunset:linear-gradient(90deg,#ff2e88 0%,#ff6a5a 55%,#ffb347 100%);
@@ -35,7 +35,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .search input{width:100%;height:44px;padding:0 12px 0 40px;background:var(--panel);border:1px solid var(--line);border-radius:0;color:var(--text);font:inherit;font-size:15px;outline:none}
 .search input:focus{border-color:var(--pink)}
 .search-ico{position:absolute;left:12px;top:12px;width:20px;height:20px;color:var(--muted)}
-#results{position:absolute;top:48px;left:0;right:0;margin:0;padding:4px 0;list-style:none;background:var(--panel);border:1px solid var(--line);max-height:min(60vh,420px);overflow:auto;backdrop-filter:blur(8px)}
+#results{position:absolute;top:48px;left:0;right:0;margin:0;padding:4px 0;list-style:none;background:var(--panel);border:1px solid var(--line);max-height:min(60vh,420px);overflow:auto}
 #results li{display:flex;gap:10px;align-items:center;padding:8px 12px;cursor:pointer}
 #results li:hover,#results li[aria-selected=true]{background:rgba(255,46,136,.18)}
 #results .r-t{font-weight:600}
@@ -43,7 +43,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 #results .empty{color:var(--muted);cursor:default}
 
 /* --- panels --- */
-.panel{position:fixed;z-index:1001;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.panel{position:fixed;z-index:1001;background:var(--panel);border:1px solid var(--line)}
 .panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 6px 16px}
 .panel h2{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.06em;text-transform:uppercase}
 .legend{top:calc(var(--top-gap) + 54px + var(--safe-t));left:10px;bottom:calc(10px + var(--safe-b));width:300px;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(-100% - 20px));transition:transform .22s ease}
@@ -73,19 +73,18 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .credits{font-size:11px;color:var(--muted);padding:10px 16px calc(12px);margin:0;border-top:1px solid var(--line)}
 
 /* --- icons --- */
-.pin{width:100%;height:100%;transform:scale(calc(var(--ms,1) * var(--zs,1)));transition:transform .15s;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45))}
-.pin svg{display:block;width:100%;height:100%;overflow:visible}
-.pin.found{opacity:.4;filter:grayscale(.85)}
+.pin{display:block;width:100%;height:100%;transform:scale(calc(var(--ms,1) * var(--zs,1)));-webkit-user-drag:none;user-select:none}
+.pin.found{opacity:.4}
 .leaflet-marker-icon.sel .pin{transform:scale(calc(var(--ms,1) * 1.4));filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 8px var(--c))}
 .tile{display:inline-block;width:22px;height:22px;flex:none;line-height:0}
 .tile svg{width:100%;height:100%}
 .tile.mini{width:19px;height:19px}
 .legend .cat .tile{width:26px;height:26px}
-.cluster{transform:scale(calc(var(--zs,1) * .9 + .1));transition:transform .15s;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#16111b;border:3px solid #bdbdbd;outline:2px solid #111;color:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.cluster{transform:scale(calc(var(--zs,1) * .9 + .1));width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#16111b;border:3px solid #bdbdbd;outline:2px solid #111;color:#fff;font-weight:800;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 
 
 /* place labels */
-.plabel{white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none;text-transform:uppercase;color:#fff;font-weight:800;letter-spacing:.08em;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 8px rgba(0,0,0,.6);font-size:11px}
+.plabel{white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none;text-transform:uppercase;color:#fff;font-weight:800;letter-spacing:.08em;text-shadow:0 0 3px #000,0 1px 2px #000;font-size:11px}
 .plabel.k-county{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.18em;color:rgba(255,255,255,.85)}
 .plabel.k-ocean,.plabel.k-major-water,.plabel.k-water{font-style:italic;font-weight:600;color:#d8f4ff;letter-spacing:.2em}
 .plabel.k-ocean{font-size:16px}
