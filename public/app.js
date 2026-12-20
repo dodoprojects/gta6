@@ -81,11 +81,13 @@
       + `<g fill="${cat.color}">${body}</g></svg>`;
   }
   function blipHtml(cat, extra = "") {
-    return `<span class="tile ${extra}" style="--c:${cat.color}">${iconSvg(cat)}</span>`;
+    const inner = cat.blip ? `<img src="${esc(cat.blip)}" alt="">` : iconSvg(cat);
+    return `<span class="tile ${extra}" style="--c:${cat.color}">${inner}</span>`;
   }
   // Each icon is drawn once into an image and reused, so zooming doesn't redraw thousands of shapes.
   const urlCache = {};
   function iconUrl(cat) {
+    if (cat.blip) return cat.blip;
     const k = cat.icon + cat.color;
     return urlCache[k] || (urlCache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg(cat, true)));
   }

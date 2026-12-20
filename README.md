@@ -48,5 +48,6 @@ Until the tiles are there, missing tiles load from GTADB's own server (turn off 
 
 - Map tiles and place data © GTADB.ORG and contributors (https://gtadb.org), CC BY 4.0 (see GTADB-LICENSE-DATA.txt). Map artwork © Rockstar Games.
 - Collectibles, activities, crime and secrets: Map data from Open GTA 6 Map (fbritoferreira, https://github.com/fbritoferreira/gta6), CC BY 4.0. Coordinates converted to GTADB's grid and categories renamed; screenshots load from their site. The Night map style is their tile set.
-- Icons: Game-icons.net by Lorc, Delapouite and contributors (https://game-icons.net), CC BY 3.0, recoloured and outlined. Leaflet (BSD-2), Leaflet.markercluster (MIT). Fonts: Anton, Inter (SIL OFL).
+- Game map icons in `public/blips/`: © Rockstar Games, supplied by the site owner for personal use; keep this site private.
+- Other icons: Game-icons.net by Lorc, Delapouite and contributors (https://game-icons.net), CC BY 3.0, recoloured and outlined. Leaflet (BSD-2), Leaflet.markercluster (MIT). Fonts: Anton, Inter (SIL OFL).
 - Unofficial fan project, not affiliated with Rockstar Games or Take-Two.

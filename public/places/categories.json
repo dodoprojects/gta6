@@ -32,6 +32,7 @@
   "group": "Collectibles",
   "color": "#b5179e",
   "icon": "fragmented-meteor",
+  "blip": "blips/o-meteorite.png",
   "on": true,
   "count": 328
  },
@@ -41,6 +42,7 @@
   "group": "Collectibles",
   "color": "#ff6fae",
   "icon": "flamingo",
+  "blip": "blips/o-flamingo.png",
   "on": false,
   "count": 132
  },
@@ -50,6 +52,7 @@
   "group": "Collectibles",
   "color": "#ffd166",
   "icon": "poker-hand",
+  "blip": "blips/o-card.png",
   "on": false,
   "count": 596
  },
@@ -59,6 +62,7 @@
   "group": "Collectibles",
   "color": "#c77dff",
   "icon": "open-book",
+  "blip": "blips/o-magazine.png",
   "on": false,
   "count": 200
  },
@@ -68,6 +72,7 @@
   "group": "Collectibles",
   "color": "#06d6a0",
   "icon": "large-paint-brush",
+  "blip": "blips/o-streetart.png",
   "on": false,
   "count": 112
  },
@@ -77,6 +82,7 @@
   "group": "Collectibles",
   "color": "#ff5d8f",
   "icon": "paint-roller",
+  "blip": "blips/o-mural.png",
   "on": false,
   "count": 5
  },
@@ -86,6 +92,7 @@
   "group": "Collectibles",
   "color": "#9d4edd",
   "icon": "book-pile",
+  "blip": "blips/o-bookswap.png",
   "on": false,
   "count": 8
  },
@@ -95,6 +102,7 @@
   "group": "Collectibles",
   "color": "#e76f51",
   "icon": "musical-notes",
+  "blip": "blips/o-playlist.png",
   "on": false,
   "count": 7
  },
@@ -104,6 +112,7 @@
   "group": "Collectibles",
   "color": "#7ae582",
   "icon": "photo-camera",
+  "blip": "blips/o-waink.png",
   "on": false,
   "count": 127
  },
@@ -113,6 +122,7 @@
   "group": "Collectibles",
   "color": "#d4a373",
   "icon": "crown-coin",
+  "blip": "blips/o-doubloon.png",
   "on": false,
   "count": 90
  },
@@ -122,6 +132,7 @@
   "group": "Collectibles",
   "color": "#e0a100",
   "icon": "open-treasure-chest",
+  "blip": "blips/o-treasure.png",
   "on": false,
   "count": 45
  },
@@ -131,6 +142,7 @@
   "group": "Collectibles",
   "color": "#2a9df4",
   "icon": "diving-helmet",
+  "blip": "blips/o-underwater.png",
   "on": false,
   "count": 33
  },
@@ -140,6 +152,7 @@
   "group": "Collectibles",
   "color": "#48cae4",
   "icon": "tied-scroll",
+  "blip": "blips/o-bottle.png",
   "on": false,
   "count": 6
  },
@@ -149,6 +162,7 @@
   "group": "Collectibles",
   "color": "#e0e1dd",
   "icon": "watch",
+  "blip": "blips/o-watch.png",
   "on": false,
   "count": 43
  },
@@ -158,6 +172,7 @@
   "group": "Collectibles",
   "color": "#f28482",
   "icon": "polo-shirt",
+  "blip": "blips/o-clothing.png",
   "on": false,
   "count": 87
  },
@@ -167,6 +182,7 @@
   "group": "Collectibles",
   "color": "#f72585",
   "icon": "race-car",
+  "blip": "blips/o-vehicle.png",
   "on": false,
   "count": 863
  },
@@ -176,6 +192,7 @@
   "group": "Loot",
   "color": "#fb8500",
   "icon": "cargo-crate",
+  "blip": "blips/o-scoop.png",
   "on": false,
   "count": 412
  },
@@ -185,6 +202,7 @@
   "group": "Loot",
   "color": "#ffe066",
   "icon": "wooden-crate",
+  "blip": "blips/o-loot.png",
   "on": false,
   "count": 1078
  },
@@ -194,6 +212,7 @@
   "group": "Loot",
   "color": "#ffc83d",
   "icon": "pistol-gun",
+  "blip": "blips/o-weapon.png",
   "on": false,
   "count": 360
  },
@@ -203,6 +222,7 @@
   "group": "Activities",
   "color": "#ef476f",
   "icon": "jump-across",
+  "blip": "blips/o-stunt.png",
   "on": false,
   "count": 130
  },
@@ -212,6 +232,7 @@
   "group": "Activities",
   "color": "#4361ee",
   "icon": "arch-bridge",
+  "blip": "blips/o-bridge.png",
   "on": false,
   "count": 202
  },
@@ -221,6 +242,7 @@
   "group": "Activities",
   "color": "#3a86ff",
   "icon": "parachute",
+  "blip": "blips/o-basejump.png",
   "on": false,
   "count": 65
  },
@@ -230,6 +252,7 @@
   "group": "Activities",
   "color": "#4895ef",
   "icon": "flying-dagger",
+  "blip": "blips/o-knife.png",
   "on": false,
   "count": 40
  },
@@ -239,6 +262,7 @@
   "group": "Activities",
   "color": "#06d6a0",
   "icon": "checkered-flag",
+  "blip": "blips/o-race.png",
   "on": false,
   "count": 56
  },
@@ -248,6 +272,7 @@
   "group": "Activities",
   "color": "#90e0ef",
   "icon": "delivery-drone",
+  "blip": "blips/o-drone.png",
   "on": false,
   "count": 42
  },
@@ -257,6 +282,7 @@
   "group": "Activities",
   "color": "#fb8500",
   "icon": "basketball-ball",
+  "blip": "blips/o-hoop.png",
   "on": false,
   "count": 100
  },
@@ -266,6 +292,7 @@
   "group": "Activities",
   "color": "#adb5bd",
   "icon": "on-target",
+  "blip": "blips/o-range.png",
   "on": false,
   "count": 15
  },
@@ -284,6 +311,7 @@
   "group": "Activities",
   "color": "#b8c0ff",
   "icon": "joystick",
+  "blip": "blips/o-arcade.png",
   "on": false,
   "count": 51
  },
@@ -293,6 +321,7 @@
   "group": "Activities",
   "color": "#4cc9f0",
   "icon": "meditation",
+  "blip": "blips/o-meditation.png",
   "on": false,
   "count": 11
  },
@@ -320,6 +349,7 @@
   "group": "Activities",
   "color": "#ff006e",
   "icon": "rolling-dices",
+  "blip": "blips/o-event.png",
   "on": false,
   "count": 1119
  },
@@ -329,6 +359,7 @@
   "group": "Crime",
   "color": "#c9a227",
   "icon": "strongbox",
+  "blip": "blips/o-safe.png",
   "on": false,
   "count": 335
  },
@@ -338,6 +369,7 @@
   "group": "Crime",
   "color": "#2ec4b6",
   "icon": "tow-truck",
+  "blip": "blips/o-towatm.png",
   "on": false,
   "count": 121
  },
@@ -347,6 +379,7 @@
   "group": "Crime",
   "color": "#8ecae6",
   "icon": "robber-mask",
+  "blip": "blips/o-store.png",
   "on": false,
   "count": 87
  },
@@ -356,6 +389,7 @@
   "group": "Crime",
   "color": "#f77f00",
   "icon": "shattered-glass",
+  "blip": "blips/o-smash.png",
   "on": false,
   "count": 35
  },
@@ -365,6 +399,7 @@
   "group": "Crime",
   "color": "#d62828",
   "icon": "death-skull",
+  "blip": "blips/o-gang.png",
   "on": false,
   "count": 42
  },
@@ -374,6 +409,7 @@
   "group": "Crime",
   "color": "#c86bfa",
   "icon": "bubbling-flask",
+  "blip": "blips/o-kittylab.png",
   "on": false,
   "count": 20
  },
@@ -383,6 +419,7 @@
   "group": "Crime",
   "color": "#9a8c98",
   "icon": "swap-bag",
+  "blip": "blips/o-fence.png",
   "on": false,
   "count": 33
  },
@@ -392,6 +429,7 @@
   "group": "Secrets",
   "color": "#b5e48c",
   "icon": "easter-egg",
+  "blip": "blips/o-easteregg.png",
   "on": false,
   "count": 278
  },
@@ -410,6 +448,7 @@
   "group": "Weapons",
   "color": "#ff3b3b",
   "icon": "ammo-box",
+  "blip": "blips/ammunation.png",
   "on": true,
   "count": 13
  },
@@ -419,6 +458,7 @@
   "group": "Weapons",
   "color": "#ff3b3b",
   "icon": "on-target",
+  "blip": "blips/gunrange.png",
   "on": true,
   "count": 1
  },
@@ -428,6 +468,7 @@
   "group": "Money",
   "color": "#36c26b",
   "icon": "bank",
+  "blip": "blips/bank.png",
   "on": true,
   "count": 22
  },
@@ -437,6 +478,7 @@
   "group": "Money",
   "color": "#36c26b",
   "icon": "money-stack",
+  "blip": "blips/loans.png",
   "on": true,
   "count": 7
  },
@@ -455,6 +497,7 @@
   "group": "Money",
   "color": "#36c26b",
   "icon": "big-diamond-ring",
+  "blip": "blips/jewels.png",
   "on": true,
   "count": 19
  },
@@ -464,6 +507,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "gas-pump",
+  "blip": "blips/gas.png",
   "on": true,
   "count": 31
  },
@@ -473,6 +517,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "wrench",
+  "blip": "blips/modshop.png",
   "on": true,
   "count": 14
  },
@@ -482,6 +527,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "spray",
+  "blip": "blips/paynspray.png",
   "on": true,
   "count": 11
  },
@@ -491,6 +537,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "droplet-splash",
+  "blip": "blips/carwash.png",
   "on": true,
   "count": 6
  },
@@ -500,6 +547,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "home-garage",
+  "blip": "blips/garage.png",
   "on": true,
   "count": 15
  },
@@ -509,6 +557,7 @@
   "group": "Vehicles",
   "color": "#ffb000",
   "icon": "race-car",
+  "blip": "blips/racetrack.png",
   "on": true,
   "count": 4
  },
@@ -518,6 +567,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "t-shirt",
+  "blip": "blips/clothing.png",
   "on": true,
   "count": 51
  },
@@ -527,6 +577,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "scissors",
+  "blip": "blips/hair.png",
   "on": true,
   "count": 23
  },
@@ -536,6 +587,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "quill-ink",
+  "blip": "blips/tattoos.png",
   "on": true,
   "count": 9
  },
@@ -545,6 +597,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "weight-lifting-up",
+  "blip": "blips/gym.png",
   "on": true,
   "count": 9
  },
@@ -554,6 +607,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "smartphone",
+  "blip": "blips/electronics.png",
   "on": true,
   "count": 21
  },
@@ -563,6 +617,7 @@
   "group": "Shops",
   "color": "#29c7ff",
   "icon": "shopping-cart",
+  "blip": "blips/convenience.png",
   "on": true,
   "count": 41
  },
@@ -590,6 +645,7 @@
   "group": "Food & drink",
   "color": "#ff8a3d",
   "icon": "martini",
+  "blip": "blips/bar.png",
   "on": true,
   "count": 56
  },
@@ -608,6 +664,7 @@
   "group": "Food & drink",
   "color": "#ff8a3d",
   "icon": "hamburger",
+  "blip": "blips/fastfood.png",
   "on": true,
   "count": 30
  },
@@ -626,6 +683,7 @@
   "group": "Food & drink",
   "color": "#b46bff",
   "icon": "musical-notes",
+  "blip": "blips/nightlife.png",
   "on": true,
   "count": 4
  },
@@ -644,6 +702,7 @@
   "group": "Travel",
   "color": "#8fa8ff",
   "icon": "steam-locomotive",
+  "blip": "blips/train.png",
   "on": true,
   "count": 9
  },
@@ -653,6 +712,7 @@
   "group": "Travel",
   "color": "#8fa8ff",
   "icon": "subway-train",
+  "blip": "blips/metro.png",
   "on": true,
   "count": 12
  },
@@ -680,6 +740,7 @@
   "group": "Activities",
   "color": "#7ee0c3",
   "icon": "tennis-racket",
+  "blip": "blips/sports.png",
   "on": true,
   "count": 8
  },
@@ -689,6 +750,7 @@
   "group": "Exploration",
   "color": "#ffe14d",
   "icon": "pisa-tower",
+  "blip": "blips/landmark.png",
   "on": true,
   "count": 18
  },
@@ -698,6 +760,7 @@
   "group": "Exploration",
   "color": "#ffe14d",
   "icon": "colombian-statue",
+  "blip": "blips/sculpture.png",
   "on": true,
   "count": 13
  },
@@ -707,6 +770,7 @@
   "group": "Exploration",
   "color": "#ffe14d",
   "icon": "binoculars",
+  "blip": "blips/curiosity.png",
   "on": true,
   "count": 14
  },
@@ -716,6 +780,7 @@
   "group": "Buildings",
   "color": "#d9d9d9",
   "icon": "door",
+  "blip": "blips/enterable.png",
   "on": false,
   "count": 250
  },
@@ -725,6 +790,7 @@
   "group": "Buildings",
   "color": "#d9d9d9",
   "icon": "bed",
+  "blip": "blips/hotel.png",
   "on": false,
   "count": 72
  },

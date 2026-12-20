@@ -215,7 +215,9 @@ labels = [{"n": l["name"], "x": round(l["point"][0], 1), "y": round(l["point"][1
 os.makedirs(os.path.join(APP, "places"), exist_ok=True)
 json.dump(markers, open(os.path.join(APP, "places/markers.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 json.dump(labels, open(os.path.join(APP, "places/labels.json"), "w"), separators=(",", ":"), ensure_ascii=False)
-cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": ICONS[c[0]], "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
+# Game map icons supplied by the owner (public/blips/<category>.png); categories without one use ICONS.
+BLIPS = set(json.load(open(os.path.join(APP, "blips/index.json")))) if os.path.exists(os.path.join(APP, "blips/index.json")) else set()
+cats = [{"id": c[0], "name": c[1], "group": c[2], "color": c[3], "icon": ICONS[c[0]], **({"blip": "blips/" + c[0] + ".png"} if c[0] in BLIPS else {}), "on": c[6], "count": counts.get(c[0], 0)} for c in CATS
         if counts.get(c[0], 0) or c[0] == "custom"]
 json.dump(cats, open(os.path.join(APP, "places/categories.json"), "w"), indent=1, ensure_ascii=False)
 

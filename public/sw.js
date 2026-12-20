@@ -1,5 +1,5 @@
 // Leonida Map service worker: app shell precache, data stale-while-revalidate, tiles cache-first.
-const VERSION = "v9";
+const VERSION = "v10";
 const SHELL = `lm-shell-${VERSION}`, DATA = `lm-data-${VERSION}`, TILES = "lm-tiles-v1";
 const TILE_LIMIT = 4000;
 const SHELL_FILES = [
