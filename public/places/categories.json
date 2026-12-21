@@ -796,7 +796,7 @@
  },
  {
   "id": "custom",
-  "name": "My markers",
+  "name": "My pins",
   "group": "Mine",
   "color": "#ff2e88",
   "icon": "position-marker",

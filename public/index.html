@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Leonida Map</title>
 <meta name="description" content="Unofficial interactive map of Leonida and Vice City with every mapped location.">
-<meta name="theme-color" content="#0b0710">
+<meta name="theme-color" content="#fbfcfd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Leonida Map">
@@ -18,69 +18,68 @@
 <body>
 <div id="map" aria-label="Map of Leonida"></div>
 
-<header class="topbar">
-  <button class="iconbtn" id="btnLegend" aria-label="Show map legend" aria-expanded="false">
-    <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-  </button>
-  <div class="brand"><span class="brand-main">LEONIDA</span><span class="brand-sub">MAP</span></div>
-  <div class="search">
-    <svg viewBox="0 0 24 24" class="search-ico"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-    <input id="q" type="search" placeholder="Search places, shops, real-life spots…" autocomplete="off" spellcheck="false" aria-label="Search the map">
+<header class="bar">
+  <div class="search" role="search">
+    <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <input id="q" type="search" placeholder="Search Leonida" autocomplete="off" spellcheck="false" aria-label="Search places, shops and collectibles">
+    <button class="bar-btn" id="btnLegend" aria-label="Layers" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+    </button>
     <ul id="results" role="listbox" hidden></ul>
   </div>
+  <div id="stats" class="progress" aria-live="polite"></div>
 </header>
 
-<aside id="legend" class="panel legend" aria-label="Map legend">
-  <div class="panel-head">
-    <h2>Legend</h2>
-    <button class="iconbtn small" id="btnCloseLegend" aria-label="Close legend"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<aside id="legend" class="sheet legend" aria-label="Layers">
+  <div class="grabber" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2>Layers</h2>
+    <button class="icon-btn" id="btnCloseLegend" aria-label="Close layers"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
   </div>
-  <div class="legend-actions">
-    <button id="allOn">Show all</button>
-    <button id="allOff">Hide all</button>
-    <label class="switch"><input type="checkbox" id="hideFound"><span></span>Hide found</label>
-  </div>
-  <div class="legend-actions player-row">
-    <label for="player" class="player-lbl">Player</label>
-    <select id="player" aria-label="Choose player"></select>
-  </div>
-  <div class="legend-actions">
-    <label class="switch"><input type="checkbox" id="showLabels" checked><span></span>Place names</label>
-  </div>
-  <div id="cats"></div>
-  <details id="settings" class="settings">
-    <summary>Settings</summary>
-    <div class="set-row"><span class="set-lbl">Map</span><div class="seg" id="styleBtns"></div></div>
-    <div class="set-row"><span class="set-lbl">Icon size</span><div class="seg"><button data-size="s">S</button><button data-size="m">M</button><button data-size="l">L</button><button data-size="xl">XL</button></div></div>
-    <div class="set-row"><span class="set-lbl">Backup</span><div class="seg"><button id="btnExport">Export</button><button id="btnImport">Import</button></div></div>
-    <p class="set-note">Backups hold this player's found items, pins and filters. Use them to move to another phone.</p>
-    <input type="file" id="importFile" accept="application/json,.json" hidden>
-  </details>
-  <p class="credits">
+  <div class="sheet-body">
+    <div class="player-row">
+      <label for="player">Player</label>
+      <select id="player"></select>
+    </div>
+    <div class="quick">
+      <button id="allOn">Show all</button>
+      <button id="allOff">Hide all</button>
+    </div>
+    <label class="toggle"><span>Hide what I've found</span><input type="checkbox" id="hideFound"><i aria-hidden="true"></i></label>
+    <label class="toggle"><span>Place names</span><input type="checkbox" id="showLabels" checked><i aria-hidden="true"></i></label>
+    <div id="cats"></div>
+    <section id="settings" class="settings" aria-label="Settings">
+      <h3>Map style</h3>
+      <div class="seg" id="styleBtns"></div>
+      <h3>Icon size</h3>
+      <div class="seg"><button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button><button data-size="xl">Extra large</button></div>
+      <h3>Backup</h3>
+      <div class="seg"><button id="btnExport">Export</button><button id="btnImport">Import</button></div>
+      <p class="note">A backup holds this player's found items, pins and filters. Import it on another phone to carry on there.</p>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </section>
+    <p class="credits">
     Unofficial fan map. Map tiles &amp; places © <a href="https://gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> and contributors.
     Collectibles, activities, screenshots &amp; night map from <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener">Open GTA 6 Map</a> (fbritoferreira).
     Both <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, converted for this map. Map artwork and game map icons © Rockstar Games.
     Icons: <a href="https://game-icons.net" target="_blank" rel="noopener">Game-icons.net</a> (Lorc, Delapouite &amp; contributors, CC BY 3.0), recoloured.
   </p>
+  </div>
 </aside>
 
-<section id="card" class="panel card" hidden aria-live="polite"></section>
+<section id="card" class="sheet card" hidden aria-live="polite"></section>
 
-<div class="hud">
-  <div id="coords" class="coords">X 0 · Y 0</div>
-  <div id="stats" class="stats"></div>
-</div>
-
-<div class="fabs">
-  <button class="fab" id="btnAdd" aria-label="Add your own marker" title="Add marker at map centre">
+<div class="controls">
+  <button class="ctl" id="btnAdd" aria-label="Drop a pin at the map centre" title="Drop a pin">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
   </button>
-  <button class="fab" id="btnHome" aria-label="Show all of Leonida" title="Show all of Leonida">
+  <button class="ctl" id="btnHome" aria-label="Show all of Leonida" title="Show all of Leonida">
     <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
   </button>
 </div>
 
-<div id="toast" class="toast" hidden></div>
+<div id="coords" class="coords" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script src="config.js"></script>
 <script src="vendor/leaflet.js"></script>

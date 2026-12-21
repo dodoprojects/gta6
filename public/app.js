@@ -51,6 +51,8 @@
     tiles = layer.addTo(map);
     map.getContainer().style.background = st.background || "";
     document.body.dataset.style = key;
+    document.documentElement.style.background = st.background || "";
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = key === "night" ? "#13212c" : "#fbfcfd";
     store.set("style", key);
     document.querySelectorAll("[data-style]").forEach(b => b.classList.toggle("on", b.dataset.style === key));
   }
@@ -224,7 +226,7 @@
     buildSearchIndex();
     updateStats();
     if (hashView && hashView.id && byId[hashView.id]) select(hashView.id, true);
-  }).catch(err => toast("Couldn't load map data: " + err.message));
+  }).catch(err => toast("The map data didn't load. Check your connection and reopen the app."));
 
   // ---------- legend ----------
   const legend = $("#legend");
@@ -232,20 +234,35 @@
     const groups = {};
     CATS.forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
     const wrap = $("#cats");
+    const collapsed = new Set(store.get("collapsed", []));
+    const CHEVRON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+    const CHECK = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
     wrap.innerHTML = Object.entries(groups).map(([g, cs]) => `
-      <div class="group"><div class="group-h" data-group="${esc(g)}"><span>${esc(g)}</span><span>${cs.reduce((a, c) => a + c.count, 0)}</span></div>
-      ${cs.map(c => `<button class="cat ${enabled[c.id] ? "on" : ""}" data-cat="${c.id}" aria-pressed="${!!enabled[c.id]}">
-        ${blipHtml(c)}<span class="name">${esc(c.name)}</span><span class="count" data-count="${c.id}">${c.count}</span></button>`).join("")}
+      <div class="group${collapsed.has(g) ? " collapsed" : ""}" data-group="${esc(g)}">
+        <div class="group-h">
+          <button class="group-name" aria-expanded="${!collapsed.has(g)}">${CHEVRON}${esc(g)}</button>
+          <button class="group-all">${cs.every(c => enabled[c.id]) ? "Hide all" : "Show all"}</button>
+        </div>
+        ${cs.map(c => `<button class="cat ${enabled[c.id] ? "on" : ""}" data-cat="${c.id}" aria-pressed="${!!enabled[c.id]}">
+          ${blipHtml(c)}<span class="name">${esc(c.name)}</span><span class="count" data-count="${c.id}">${c.count}</span><span class="check">${CHECK}</span></button>`).join("")}
       </div>`).join("");
     wrap.onclick = e => {
       const b = e.target.closest(".cat");
-      if (b) return setCat(b.dataset.cat, !enabled[b.dataset.cat]);
-      const g = e.target.closest(".group-h");
-      if (g) {
-        const cs = CATS.filter(c => c.group === g.dataset.group);
+      if (b) { setCat(b.dataset.cat, !enabled[b.dataset.cat]); return updateGroupButtons(); }
+      const grp = e.target.closest(".group");
+      if (!grp) return;
+      const g = grp.dataset.group;
+      if (e.target.closest(".group-name")) {
+        grp.classList.toggle("collapsed");
+        const now = new Set(store.get("collapsed", []));
+        grp.classList.contains("collapsed") ? now.add(g) : now.delete(g);
+        store.set("collapsed", [...now]);
+        e.target.closest(".group-name").setAttribute("aria-expanded", !grp.classList.contains("collapsed"));
+      } else if (e.target.closest(".group-all")) {
+        const cs = CATS.filter(c => c.group === g);
         const turnOn = !cs.every(c => enabled[c.id]);
         cs.forEach(c => setCat(c.id, turnOn, true));
-        saveEnabled();
+        saveEnabled(); updateGroupButtons();
       }
     };
     $("#hideFound").checked = hideFound;
@@ -260,8 +277,14 @@
     if (!noSave) saveEnabled();
   }
   function saveEnabled() { pstore.set("enabled", enabled); }
-  $("#allOn").onclick = () => { CATS.forEach(c => setCat(c.id, true, true)); saveEnabled(); };
-  $("#allOff").onclick = () => { CATS.forEach(c => setCat(c.id, false, true)); saveEnabled(); };
+  function updateGroupButtons() {
+    document.querySelectorAll(".group").forEach(grp => {
+      const cs = CATS.filter(c => c.group === grp.dataset.group);
+      grp.querySelector(".group-all").textContent = cs.every(c => enabled[c.id]) ? "Hide all" : "Show all";
+    });
+  }
+  $("#allOn").onclick = () => { CATS.forEach(c => setCat(c.id, true, true)); saveEnabled(); updateGroupButtons(); };
+  $("#allOff").onclick = () => { CATS.forEach(c => setCat(c.id, false, true)); saveEnabled(); updateGroupButtons(); };
   $("#hideFound").onchange = e => { hideFound = e.target.checked; pstore.set("hideFound", hideFound); refreshAll(); };
   $("#showLabels").onchange = e => { showLabels = e.target.checked; store.set("labels", showLabels); document.body.classList.toggle("labels-off", !showLabels); };
   function toggleLegend(open) {
@@ -430,24 +453,28 @@
       <div class="field"><div class="lbl">Notes</div><textarea id="customNote" rows="3" maxlength="500" placeholder="What's here?">${esc(m.d || "")}</textarea></div>
       <div class="field"><div class="lbl">Colour</div><div class="swatches">${SW.map(c => `<button class="sw ${(m.col || catById.custom.color) === c ? "on" : ""}" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}</div></div>` : "";
     card.style.setProperty("--c", cat.color);
+    const sub = [m.ty, m.a].filter(Boolean).map(esc).join(", ");
     card.innerHTML = `
-      <div class="card-top">
-        <div class="kicker">${blipHtml(cat, "mini")}${esc(cat.name)}</div>
-        <h3>${esc(m.t)}</h3>
-        ${m.a ? `<div class="area">${esc(m.a)}</div>` : ""}
-        <button class="iconbtn small close" aria-label="Close">${ICON.close}</button>
-      </div>
-      <div class="card-body">
-        ${m.ty ? `<div class="area">${esc(m.ty)}</div>` : ""}
-        ${tags ? `<div class="tags">${tags}</div>` : ""}
-        ${shot}${desc}${real}${note}
-        <div class="actions">
-          ${m.custom ? "" : `<button class="btn ${isFound ? "done" : ""}" data-act="found">${ICON.check}${isFound ? "Found" : "Mark found"}</button>`}
-          <button class="btn" data-act="share">${ICON.share}Share</button>
-          ${m.ll ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${m.ll[0]},${m.ll[1]}">${ICON.globe}Real place</a>` : ""}
-          ${m.custom ? `<button class="btn" data-act="delete">${ICON.trash}Delete</button>` : ""}
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="card-scroll">
+        <div class="card-top">
+          <div class="kicker">${blipHtml(cat, "mini")}${esc(cat.name)}</div>
+          <h3>${esc(m.t)}</h3>
+          ${sub ? `<div class="area">${sub}</div>` : ""}
+          <button class="icon-btn close" aria-label="Close">${ICON.close}</button>
         </div>
-        <div class="field" style="color:var(--muted);font-size:12px">X ${Math.round(m.x)} · Y ${Math.round(m.y)}</div>${credit}
+        <div class="card-body">
+          ${tags ? `<div class="tags">${tags}</div>` : ""}
+          ${shot}${desc}${real}${note}
+          <div class="actions">
+            ${m.custom ? "" : `<button class="btn ${isFound ? "done" : ""}" data-act="found">${ICON.check}${isFound ? "Found" : "Mark as found"}</button>`}
+            <button class="btn" data-act="share">${ICON.share}Share</button>
+            ${m.ll ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${m.ll[0]},${m.ll[1]}">${ICON.globe}Real-life place</a>` : ""}
+            ${m.custom ? `<button class="btn" data-act="delete">${ICON.trash}Delete pin</button>` : ""}
+          </div>
+          ${credit}
+          <div class="xy">x ${Math.round(m.x)}, y ${Math.round(m.y)}</div>
+        </div>
       </div>`;
     card.hidden = false;
     card.querySelector(".close").onclick = closeCard;
@@ -460,7 +487,7 @@
       if (act === "delete") deleteCustom(m.id);
     };
     const nameInput = $("#customName", card);
-    if (nameInput) nameInput.onchange = () => { m.t = nameInput.value.trim() || "My marker"; saveCustom(); renderCard(m); buildSearchIndex(); };
+    if (nameInput) nameInput.onchange = () => { m.t = nameInput.value.trim() || "My pin"; saveCustom(); renderCard(m); buildSearchIndex(); };
     const noteInput = $("#customNote", card);
     if (noteInput) noteInput.onchange = () => { m.d = noteInput.value.trim(); saveCustom(); buildSearchIndex(); };
     const sws = $(".swatches", card);
@@ -478,7 +505,7 @@
     scheduleDraw();
     renderCard(m);
     updateStats();
-    if (hideFound && found.has(id)) { refreshCat(m.c); toast("Marked found — hidden from map"); }
+    if (hideFound && found.has(id)) { refreshCat(m.c); toast("Marked as found and hidden"); }
   }
   function share(m) {
     const url = location.origin + location.pathname + "#id=" + encodeURIComponent(m.id);
@@ -495,7 +522,7 @@
     const gh = $('.group-h[data-group="Mine"] span:last-child'); if (gh) gh.textContent = custom.length;
   }
   function addCustom(latlng) {
-    const m = { id: "U" + Date.now().toString(36), t: "My marker", a: "", x: +latlng.lng.toFixed(1), y: +latlng.lat.toFixed(1), c: "custom", custom: true };
+    const m = { id: "U" + Date.now().toString(36), t: "My pin", a: "", x: +latlng.lng.toFixed(1), y: +latlng.lat.toFixed(1), c: "custom", custom: true };
     MARKERS.push(m); byId[m.id] = m;
     saveCustom();
     if (!enabled.custom) setCat("custom", true); else refreshCat("custom");
@@ -560,24 +587,23 @@
 
   // ---------- HUD ----------
   const coords = $("#coords");
-  const showXY = ll => (coords.textContent = `X ${Math.round(ll.lng)} · Y ${Math.round(ll.lat)}`);
+  const showXY = ll => (coords.textContent = `x ${Math.round(ll.lng)}, y ${Math.round(ll.lat)}`);
   map.on("mousemove", e => showXY(e.latlng));
-  map.on("move", () => { if (isPhone()) showXY(map.getCenter()); });
-  showXY(map.getCenter());
+  map.on("mouseout", () => (coords.textContent = ""));
   function updateCatProgress() {
     const done = {};
     found.forEach(id => { const m = byId[id]; if (m) done[m.c] = (done[m.c] || 0) + 1; });
     CATS.forEach(c => {
       const el = $(`[data-count="${c.id}"]`);
-      if (el && c.id !== "custom") el.textContent = done[c.id] ? `${done[c.id]}/${c.count}` : c.count;
-      if (el) el.classList.toggle("progress", !!done[c.id]);
+      if (el && c.id !== "custom") el.textContent = done[c.id] ? `${done[c.id]} of ${c.count}` : c.count;
+      if (el) el.classList.toggle("progress-n", !!done[c.id]);
     });
   }
   function updateStats() {
     updateCatProgress();
     const total = MARKERS.filter(m => !m.custom && catById[m.c].group !== "Buildings").length;
     const n = [...found].filter(id => byId[id] && catById[byId[id].c].group !== "Buildings").length;
-    $("#stats").textContent = n ? `FOUND ${n} / ${total}` : "";
+    $("#stats").textContent = n ? `${n.toLocaleString()} of ${total.toLocaleString()} found` : "";
   }
   map.on("moveend", () => { const c = map.getCenter(); store.set("view", { x: c.lng, y: c.lat, z: map.getZoom() }); });
   map.on("click", e => {

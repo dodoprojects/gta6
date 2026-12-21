@@ -126,7 +126,7 @@ CATS = [
     ("enterable",  "Enterable buildings","Buildings",       "#d9d9d9", "door-open",   [], False),
     ("hotel",      "Hotels",            "Buildings",        "#d9d9d9", "bed",         [], False),
     ("building",   "Other mapped buildings","Buildings",    "#9a9a9a", "buildings",   [], False),
-    ("custom",     "My markers",        "Mine",             "#ff2e88", "map-pin",     [], True),
+    ("custom",     "My pins",        "Mine",             "#ff2e88", "map-pin",     [], True),
 ]
 ogm_colours = {}
 if OGM:

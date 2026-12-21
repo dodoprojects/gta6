@@ -1,11 +1,11 @@
 // Leonida Map service worker: app shell precache, data stale-while-revalidate, tiles cache-first.
-const VERSION = "v14";
+const VERSION = "v15";
 const SHELL = `lm-shell-${VERSION}`, DATA = `lm-data-${VERSION}`, TILES = "lm-tiles-v1";
 const TILE_LIMIT = 4000;
 const SHELL_FILES = [
   "./", "index.html", "styles.css", "app.js", "config.js", "icons.js", "manifest.webmanifest",
   "vendor/leaflet.js", "vendor/leaflet.css",
-  "fonts/anton-latin-400-normal.woff2", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-800-normal.woff2",
+  "fonts/instrument-sans.woff2",
   "img/icon-192.png", "img/icon-512.png", "img/overview-game.jpg",
   "places/categories.json", "places/markers.json", "places/labels.json"
 ];
